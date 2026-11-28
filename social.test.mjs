@@ -218,3 +218,15 @@ test('no headings (or a quiz): the post reads as before, with no empty teaser', 
   assert.ok(!facebookMessage({ ...post, kind: 'quiz', headings: ['A?', 'B?'] }).includes('In this post'));
   assert.ok(!facebookMessage({ ...post, kind: 'quiz' }).includes('💬'));
 });
+
+test('a new post without a JPEG photo waits up to a day; after that, or with a photo, it goes out', async () => {
+  const { photoPending, PHOTO_WAIT_HOURS } = await import('./social.mjs');
+  const now = new Date('2026-11-26T22:00:00Z');
+  const fresh = '2026-11-26T20:21:33Z';
+  assert.equal(photoPending({ imageUrl: 'https://example.com/blog/images/34-melatonin.png', publishedAt: fresh }, now), true);
+  assert.equal(photoPending({ imageUrl: null, publishedAt: fresh }, now), true);
+  assert.equal(photoPending({ imageUrl: 'https://example.com/blog/images/34-melatonin.jpg?v=1', publishedAt: fresh }, now), false);
+  const old = new Date(now.getTime() - (PHOTO_WAIT_HOURS + 1) * 3600e3).toISOString();
+  assert.equal(photoPending({ imageUrl: null, publishedAt: old }, now), false);
+  assert.equal(photoPending({ imageUrl: null, publishedAt: null }, now), false);
+});

@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { LIGHT_MODELS, askJson } from './gemini.mjs';
 import { findPapers, mythNotes, notesFrom, researchBeliefs } from './sources.mjs';
 import { findPhoto } from './photos.mjs';
-import { checkToken, commentOn, deletePosts, headingsOf, sharePost, wentOut } from './social.mjs';
+import { PHOTO_WAIT_HOURS, checkToken, commentOn, deletePosts, headingsOf, photoPending, sharePost, wentOut } from './social.mjs';
 import { pingIndexNow } from './indexnow.mjs';
 import { QUIZ_SCHEMA, QUIZ_SYSTEM, builtInTopics, isQuizDue, quizPayload, quizProblems, quizPrompt, quizShare } from './quiz.mjs';
 import { EDU, MYTH, beliefProblem, isDue, plainWords, seasonFor, seasonNote, slugsFromLlms, styleFor, validatePost, MIN_WORDS, MAX_WORDS } from './validate.mjs';
@@ -260,11 +260,16 @@ async function addMissingPhotos(system) {
 
 // Shares a published post to Facebook and Instagram (when META_PAGE_TOKEN is set) and records it on the
 // site once either network took it, so it is never shared twice; never fails the run.
-async function share(slug) {
+// `manual`: the owner asked for this post ("Share an existing post"), so it goes out even without a photo.
+async function share(slug, manual = false) {
   if (!process.env.META_PAGE_TOKEN) return;
   try {
     const p = JSON.parse(await siteFetch(`/api/posts/${encodeURIComponent(slug)}`));
     const image = p.cover?.imageUrl ? (p.cover.imageUrl.startsWith('/') ? site + p.cover.imageUrl : p.cover.imageUrl) : null;
+    if (!manual && photoPending({ imageUrl: image, publishedAt: p.publishedAt })) {
+      console.log(`Waiting to share ${slug}: no photo yet (the next run looks again; after ${PHOTO_WAIT_HOURS} h it goes out anyway).`);
+      return;
+    }
     const result = await sharePost({ title: p.title, summary: p.summary, url: p.url, imageUrl: image, tags: p.tags ?? [], product: p.product ?? null, headings: headingsOf(p.bodyHtml) }, { only: (process.env.SHARE_ONLY ?? '').trim() });
     console.log(`Shared ${slug}: ${JSON.stringify(result)}`);
     if (wentOut(result) && !process.env.SHARE_ONLY) await siteFetch(`/api/automation/shared/${encodeURIComponent(slug)}`, { method: 'PUT', body: '{}' });
@@ -284,7 +289,7 @@ async function shareWaiting() {
   }
 }
 
-// Published Health IQ tests whose share time has come (the site decides: Wednesday 9 AM Eastern). Never fails the run.
+// Published Health IQ tests whose share time has come (the site decides: the run after Publish, one a day). Never fails the run.
 async function shareQuizzes() {
   if (!process.env.META_PAGE_TOKEN) return;
   try {
@@ -367,7 +372,7 @@ async function main() {
   // SHARE_SLUG (the workflow's "Share a post" input): share one existing post now, write nothing.
   const shareSlug = (process.env.SHARE_SLUG ?? '').trim().replace(/^.*\/blog\//, '').replace(/\/+$/, '');
   if (shareSlug) {
-    await share(shareSlug);
+    await share(shareSlug, true);
     return;
   }
   await shareWaiting();

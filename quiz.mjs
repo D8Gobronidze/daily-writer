@@ -1,5 +1,5 @@
 // The weekly Health IQ test: written on Monday (US Eastern), saved on the site as a DRAFT for the owner to
-// review in Admin → Health IQ. The site shares it once published (Wednesday 9 AM Eastern; see shareQuizzes in run.mjs).
+// review in Admin → Health IQ. The site shares it on the run after it is published, one test a day (see shareQuizzes in run.mjs).
 // Same rules as the site's Quiz\WeeklyQuizzes::validate.
 import { BANNED } from './validate.mjs';
 
