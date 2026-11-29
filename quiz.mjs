@@ -1,7 +1,13 @@
 // The weekly Health IQ test: written on Monday (US Eastern), saved on the site as a DRAFT for the owner to
 // review in Admin → Health IQ. The site shares it on the run after it is published, one test a day (see shareQuizzes in run.mjs).
 // Same rules as the site's Quiz\WeeklyQuizzes::validate.
+import { readFileSync } from 'node:fs';
 import { BANNED } from './validate.mjs';
+
+// The fact bank (facts.json): every question is built from one of its facts, so the right answers follow
+// official guidance instead of the model's memory. Debated facts are never used as answers.
+export const BANK = JSON.parse(readFileSync(new URL('./facts.json', import.meta.url), 'utf8'));
+export const usableFacts = (bank = BANK) => bank.facts.filter((f) => f.status === 'settled' || f.status === 'official-only');
 
 const ET = 'America/New_York';
 
@@ -56,8 +62,9 @@ export const QUIZ_SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['q', 'choices', 'explain', 'source'],
+        required: ['factId', 'q', 'choices', 'explain'],
         properties: {
+          factId: { type: 'string', description: 'The id of the fact from the bank this question is built on, e.g. "F018". One fact per question, all different.' },
           q: { type: 'string', description: 'The question, at most 140 characters.' },
           choices: {
             type: 'array',
@@ -70,8 +77,7 @@ export const QUIZ_SCHEMA = {
               properties: { text: { type: 'string', description: 'At most 70 characters.' }, correct: { type: 'boolean' } },
             },
           },
-          explain: { type: 'string', description: 'Why the right answer is right, 1–2 plain sentences (at most 300 characters).' },
-          source: { type: 'string', description: 'The public health body this follows, e.g. "CDC", "NIH", "WHO", "American Heart Association".' },
+          explain: { type: 'string', description: 'Why the right answer is right, 1–2 plain sentences (at most 300 characters), saying only what the fact says.' },
         },
       },
     },
@@ -104,26 +110,37 @@ export const QUIZ_SCHEMA = {
   },
 };
 
-export function quizPrompt({ topics, posts }) {
+// One line per usable fact for the prompt: id, topic, source and the fact itself.
+const factLine = (f) => `${f.id} [${f.topic}] (${f.source})${f.status === 'official-only' ? ' OFFICIAL TEXT ONLY: word it "According to …"' : ''}${f.kind === 'myth' ? ' MYTH:' : ''} ${f.text}`;
+
+export function quizPrompt({ topics, posts, facts = usableFacts() }) {
   return [
     'Write this week\'s "Health IQ" test for a US wellness website: a short, playful, multiple-choice quiz that teaches everyday health facts.',
     '',
     'Rules:',
     '- 7 questions, 3 answers each, exactly ONE correct. The wrong answers are believable but clearly wrong to an expert.',
-    '- Every fact must match current guidance from a public health body (CDC, NIH, WHO, USDA, FDA, AHA, AAD, AAO, Mayo Clinic). Name it as the source.',
-    '- Plain American English, friendly, no jargon. Everyday habits: food, water, sleep, movement, sun, eyes, stress, skin, labels.',
-    '- No medicines, drugs, doses, diagnoses or treatment advice. Never say a food or habit cures, treats or prevents a disease.',
+    '- Build EVERY question on exactly one fact from the FACT BANK below and give its id as factId (7 different facts).',
+    '  The right answer and the explanation must say only what that fact says, with its numbers. Do not add facts of your own.',
+    '  Facts marked MYTH are popular beliefs that are wrong: ask about them so the right answer is that they are false.',
+    '  Facts marked OFFICIAL TEXT ONLY may only be asked as "According to <source>, …".',
+    '- Pick one theme for the test (a topic from the bank, or two close ones), so the 7 questions belong together.',
+    '- Plain American English, friendly, no jargon.',
+    '- No medicines, drugs, diagnoses or treatment advice. Never say a food or habit cures, treats or prevents a disease.',
     `- Avoid these words: ${BANNED.join(', ')}.`,
     '- Results: 3 kind titles from beginner to expert, scored from 0 (min 0, then about 3, then about 6).',
     '',
     `Topics the site already has tests on (pick a DIFFERENT one): ${topics.join(', ') || 'none'}.`,
     posts.length ? `Blog posts you may link (relatedPost, or ""):\n${posts.map((p) => `- ${p.slug}: ${p.title}`).join('\n')}` : 'relatedPost: "".',
+    '',
+    'FACT BANK (id [topic] (source) fact):',
+    ...facts.map(factLine),
   ].join('\n');
 }
 
 /** Problems with a written test (empty when it is fine). Mirrors the site's checks. */
-export function quizProblems(q) {
+export function quizProblems(q, facts = usableFacts()) {
   const out = [];
+  const known = new Set(facts.map((f) => f.id));
   const str = (v, max) => typeof v === 'string' && v.trim() !== '' && v.trim().length <= max;
   if (typeof q?.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(q.slug) || q.slug.length > 80) out.push('slug: lowercase words joined by hyphens');
   if (!str(q?.title, 90)) out.push('title: at most 90 characters');
@@ -135,10 +152,13 @@ export function quizProblems(q) {
     const choices = Array.isArray(item?.choices) ? item.choices : [];
     const texts = choices.map((c) => String(c?.text ?? '').trim().toLowerCase());
     const ok =
-      str(item?.q, 200) && str(item?.explain, 400) && str(item?.source, 80) && choices.length >= 3 && choices.length <= 4
+      str(item?.q, 200) && str(item?.explain, 400) && choices.length >= 3 && choices.length <= 4
       && choices.every((c) => str(c?.text, 120)) && choices.filter((c) => c?.correct === true).length === 1 && new Set(texts).size === texts.length;
-    if (!ok) out.push(`question ${i + 1}: 3–4 different answers with exactly one correct, an explanation and a source`);
+    if (!ok) out.push(`question ${i + 1}: 3–4 different answers with exactly one correct and an explanation`);
+    if (!known.has(item?.factId)) out.push(`question ${i + 1}: factId must be the id of a fact from the bank (got ${JSON.stringify(item?.factId ?? null)})`);
   });
+  const ids = questions.map((item) => item?.factId);
+  if (new Set(ids).size !== ids.length) out.push('each question must use a different fact');
   const results = Array.isArray(q?.results) ? q.results : [];
   if (results.length !== 3) out.push('results: exactly 3');
   const resultsOk = results.every(
@@ -156,11 +176,20 @@ export function quizProblems(q) {
   return out;
 }
 
-/** What goes to the site: the test without the helper fields, the related post only if it is a real one. */
-export function quizPayload(q, postSlugs) {
+/**
+ * What goes to the site: the test without the helper fields, the related post only if it is a real one, and each
+ * question's source (name and link) taken from its fact in the bank, so the owner can check it before publishing.
+ */
+export function quizPayload(q, postSlugs, facts = usableFacts()) {
   const { photoQueries, relatedPost, ...quiz } = q;
   void photoQueries;
-  return { ...quiz, ...(relatedPost && postSlugs.includes(relatedPost) ? { related: { post: relatedPost } } : {}) };
+  const byId = new Map(facts.map((f) => [f.id, f]));
+  const questions = quiz.questions.map(({ factId, ...item }) => {
+    const fact = byId.get(factId);
+    const link = fact?.sources.find((s) => s.org === fact.source) ?? fact?.sources[0];
+    return { ...item, source: fact?.source ?? item.source, ...(link ? { sourceUrl: link.url } : {}) };
+  });
+  return { ...quiz, questions, ...(relatedPost && postSlugs.includes(relatedPost) ? { related: { post: relatedPost } } : {}) };
 }
 
 /** The post shared to Facebook/Instagram for a published test. */
