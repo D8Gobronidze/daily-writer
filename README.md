@@ -6,7 +6,9 @@ Gemini's free tier for writing, Europe PMC for the studies each post cites, and 
 
 Once a week (from Monday, US Eastern) it also writes a Health IQ test and saves it on the site as a draft. Nothing goes out
 until the owner publishes it in Admin; published tests are shared to Facebook and Instagram on Wednesday at 9 AM Eastern
-(`quiz.mjs`).
+(`quiz.mjs`). Every question is built on one fact from `facts.json`, the fact bank: Gemini must give the fact's id,
+the run rejects ids that are missing or debated, and the source name and link come from the bank. To add or correct a
+fact, edit `facts.json` (`status`: settled, official-only or debated; `checked`: V = confirmed, R = open the link once).
 
 Secrets (Settings → Secrets and variables → Actions): `SITE_URL`, `BLOG_AUTOMATION_TOKEN`, `GEMINI_API_KEY`,
 `PIXABAY_API_KEY`, `META_PAGE_TOKEN`.

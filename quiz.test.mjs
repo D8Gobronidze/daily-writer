@@ -1,15 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { builtInTopics, isQuizDue, quizPayload, quizProblems, quizPrompt, quizShare, weekStart } from './quiz.mjs';
+import { BANK, builtInTopics, isQuizDue, quizPayload, quizProblems, quizPrompt, quizShare, usableFacts, weekStart } from './quiz.mjs';
 import { facebookMessage, firstComment, instagramCaption } from './social.mjs';
 
 process.env.SITE_URL = 'https://example.com';
 
+// Hydration facts F046–F050 plus two caffeine ones: settled facts from the bank.
+const FACTS = ['F046', 'F047', 'F048', 'F049', 'F050', 'F051', 'F052'];
 const question = (i) => ({
+  factId: FACTS[i - 1],
   q: `Question ${i} about water?`,
   choices: [{ text: 'Right', correct: true }, { text: 'Wrong', correct: false }, { text: 'Also wrong', correct: false }],
   explain: 'Why it is right.',
-  source: 'CDC',
 });
 const good = (over = {}) => ({
   slug: 'water-wise',
@@ -55,6 +57,31 @@ test('a good test passes; mistakes are named', () => {
   assert.match(quizProblems(good({ intro: 'A miracle quiz.' })).join(), /miracle/);
 });
 
+test('every question must come from a different usable fact in the bank', () => {
+  const made = good();
+  made.questions[0].factId = 'F999';
+  assert.match(quizProblems(made).join(), /question 1: factId must be the id of a fact/);
+  const debated = BANK.facts.find((f) => f.status === 'debated');
+  const risky = good();
+  risky.questions[2].factId = debated.id;
+  assert.match(quizProblems(risky).join(), /question 3: factId/, 'a debated fact is never an answer');
+  const twice = good();
+  twice.questions[1].factId = twice.questions[0].factId;
+  assert.match(quizProblems(twice).join(), /different fact/);
+});
+
+test('the fact bank: ids are unique, every usable fact has a source link, and B6 follows the 12 mg limit', () => {
+  const ids = BANK.facts.map((f) => f.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const f of usableFacts()) {
+    assert.ok(f.source && f.sources.length, `${f.id} has a source`);
+    for (const s of f.sources) assert.match(s.url, /^https:\/\//, `${f.id} links over https`);
+  }
+  assert.equal(BANK.limits.vitaminB6UpperMg, 12);
+  assert.match(BANK.facts.find((f) => f.id === 'F161').text, /12 mg a day/);
+  assert.ok(!usableFacts().some((f) => f.status === 'debated'));
+});
+
 test('the site gets the test without helper fields, and only a real related post', () => {
   const body = quizPayload(good(), ['hydration-basics']);
   assert.equal(body.photoQueries, undefined);
@@ -63,10 +90,22 @@ test('the site gets the test without helper fields, and only a real related post
   assert.equal(quizPayload(good(), ['other']).related, undefined);
 });
 
+test('each question gets its source name and link from its fact, not from the model', () => {
+  const body = quizPayload(good(), []);
+  const fact = BANK.facts.find((f) => f.id === 'F046');
+  assert.equal(body.questions[0].source, fact.source);
+  assert.equal(body.questions[0].sourceUrl, fact.sources.find((s) => s.org === fact.source).url);
+  assert.equal(body.questions[0].factId, undefined);
+});
+
 test('the prompt lists topics to avoid and posts to link', () => {
   const p = quizPrompt({ topics: ['sleep', 'How fiber-smart are you?'], posts: [{ slug: 'a-post', title: 'A post' }] });
   assert.match(p, /DIFFERENT one\): sleep, How fiber-smart are you\?/);
   assert.match(p, /- a-post: A post/);
+  assert.match(p, /FACT BANK/);
+  assert.match(p, /F046 \[Hydration\]/);
+  const debated = BANK.facts.find((f) => f.status === 'debated');
+  assert.ok(!p.includes(`${debated.id} [`), 'debated facts are not offered');
 });
 
 test('built-in topics come from the /quizzes/ page links', () => {

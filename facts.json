@@ -1,0 +1,2826 @@
+{
+ "about": "Health IQ fact bank: every weekly test question is built from one of these facts. Built from the nutrition knowledge-base research of 2026-11-28. status: settled = safe as a quiz answer; official-only = quiz only \"what the official text says\" (word it \"According to ...\"); debated = never use as an answer. checked: V = confirmed against the source on 2026-11-28, R = long-standing official figure (open the link once before relying on it). changed: the year the rule changed, if recent.",
+ "updated": "2026-11-29",
+ "limits": {
+  "vitaminB6UpperMg": 12
+ },
+ "facts": [
+  {
+   "id": "F001",
+   "topic": "Macronutrients and protein",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2026",
+   "text": "The 2025-2030 Dietary Guidelines set a protein target of 1.2-1.6 g per kg of body weight per day and say to prioritize protein at every meal. Number: 1.2-1.6 g/kg/day. Why: this is the new official US target, higher than the older 0.8 g/kg minimum.",
+   "source": "Dietary Guidelines for Americans 2025–2030",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Dietary Guidelines for Americans 2025–2030",
+     "title": "realfood.gov",
+     "url": "https://realfood.gov/"
+    },
+    {
+     "org": "American Academy of Family Physicians",
+     "title": "AAFP summary",
+     "url": "https://aafp.org/afp/2026/0700/practice-guidelines-dietary-guidelines.print"
+    }
+   ]
+  },
+  {
+   "id": "F002",
+   "topic": "Macronutrients and protein",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The long-standing protein RDA, the minimum to avoid deficiency, is 0.8 g per kg body weight. Harvard notes the new 1.2-1.6 target is \"50-100% above the previous minimum.\" Number: 0.8 g/kg. Why: the RDA is a floor, not an ideal.",
+   "source": "Harvard T.H. Chan School of Public Health",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Harvard T.H. Chan School of Public Health",
+     "title": "Harvard Nutrition Source",
+     "url": "https://nutritionsource.hsph.harvard.edu/2026/01/09/dietary-guidelines-for-americans-2025-2030/"
+    },
+    {
+     "org": "Harvard T.H. Chan School of Public Health",
+     "title": "Harvard protein page",
+     "url": "https://nutritionsource.hsph.harvard.edu/what-should-you-eat/protein/"
+    }
+   ]
+  },
+  {
+   "id": "F003",
+   "topic": "Macronutrients and protein",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Stanford nutrition researchers note that most Americans already eat enough protein. Why: protein deficiency is rare in the US.",
+   "source": "Stanford Medicine",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Stanford Medicine",
+     "title": "Stanford Medicine",
+     "url": "https://med.stanford.edu/nutrition/news/press/2025_2030_Dietary_Guidelines.html"
+    }
+   ]
+  },
+  {
+   "id": "F004",
+   "topic": "Macronutrients and protein",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Calories per gram: protein 4, carbohydrate 4, fat 9, alcohol 7. Why: fat is the most energy-dense nutrient.",
+   "source": "Dietary Guidelines for Americans",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Dietary Guidelines for Americans",
+     "title": "DGA 2020-2025 PDF",
+     "url": "https://www.dietaryguidelines.gov/sites/default/files/2021-03/Dietary_Guidelines_for_Americans-2020-2025.pdf"
+    }
+   ]
+  },
+  {
+   "id": "F005",
+   "topic": "Macronutrients and protein",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The acceptable shares of calories for adults are carbs 45-65%, fat 20-35%, and protein 10-35% (National Academies AMDRs). Why: there is a healthy range, not one magic ratio.",
+   "source": "Dietary Guidelines for Americans",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Dietary Guidelines for Americans",
+     "title": "DGA 2020-2025 PDF, Appendix",
+     "url": "https://www.dietaryguidelines.gov/sites/default/files/2021-03/Dietary_Guidelines_for_Americans-2020-2025.pdf"
+    }
+   ]
+  },
+  {
+   "id": "F006",
+   "topic": "Macronutrients and protein",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The carbohydrate RDA is 130 g/day for adults, based on the brain's glucose needs. Number: 130 g.",
+   "source": "Dietary Guidelines for Americans",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Dietary Guidelines for Americans",
+     "title": "DGA 2020-2025 PDF, Appendix",
+     "url": "https://www.dietaryguidelines.gov/sites/default/files/2021-03/Dietary_Guidelines_for_Americans-2020-2025.pdf"
+    }
+   ]
+  },
+  {
+   "id": "F007",
+   "topic": "Macronutrients and protein",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "A cup of cooked lentils has about 18 g protein and 15 g fiber with almost no saturated fat. A 4-oz sirloin has about 33 g protein and 5 g saturated fat. Why: plants can supply real protein, with fiber included.",
+   "source": "Harvard T.H. Chan School of Public Health",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Harvard T.H. Chan School of Public Health",
+     "title": "Harvard Nutrition Source",
+     "url": "https://nutritionsource.hsph.harvard.edu/2026/01/09/dietary-guidelines-for-americans-2025-2030/"
+    }
+   ]
+  },
+  {
+   "id": "F008",
+   "topic": "Macronutrients and protein",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2026",
+   "text": "The new guidelines recommend 3 vegetable servings, 2 fruit servings, and 2-4 whole-grain servings a day.",
+   "source": "Dietary Guidelines for Americans 2025–2030",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Dietary Guidelines for Americans 2025–2030",
+     "title": "realfood.gov",
+     "url": "https://realfood.gov/"
+    }
+   ]
+  },
+  {
+   "id": "F009",
+   "topic": "Macronutrients and protein",
+   "kind": "fact",
+   "status": "official-only",
+   "changed": "2026",
+   "text": "The new guidelines recommend 3 daily servings of dairy, full-fat with no added sugar, on a 2,000-calorie diet. Why: this switches from the old \"low-fat dairy\" advice. The figure is official, but whether full-fat beats low-fat is DEBATED, so quiz only \"what the 2026 guidelines say,\" not \"full-fat is healthier.\"",
+   "source": "American Academy of Family Physicians",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "American Academy of Family Physicians",
+     "title": "AAFP",
+     "url": "https://aafp.org/afp/2026/0700/practice-guidelines-dietary-guidelines.print"
+    },
+    {
+     "org": "Harvard T.H. Chan School of Public Health",
+     "title": "Harvard",
+     "url": "https://nutritionsource.hsph.harvard.edu/2026/01/09/dietary-guidelines-for-americans-2025-2030/"
+    }
+   ]
+  },
+  {
+   "id": "F010",
+   "topic": "Macronutrients and protein",
+   "kind": "debated",
+   "status": "debated",
+   "changed": null,
+   "text": "\"Your body can only absorb about 30 g of protein per meal.\" Why: this is a popular claim, but evidence on how much protein per meal is useful is mixed, and no official body sets a cap. I found no official source for it this session.",
+   "source": "Published research",
+   "checked": "R",
+   "sources": []
+  },
+  {
+   "id": "F011",
+   "topic": "Fiber",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The fiber benchmark is 14 g per 1,000 calories, which is about 28 g on a 2,000-calorie diet.",
+   "source": "Dietary Guidelines for Americans",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Dietary Guidelines for Americans",
+     "title": "DGA 2020-2025 PDF",
+     "url": "https://www.dietaryguidelines.gov/sites/default/files/2021-03/Dietary_Guidelines_for_Americans-2020-2025.pdf"
+    }
+   ]
+  },
+  {
+   "id": "F012",
+   "topic": "Fiber",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Daily fiber goals by Mayo Clinic / National Academies: women 25 g (21 g if over 50), men 38 g (30 g if over 50).",
+   "source": "Mayo Clinic",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Mayo Clinic",
+     "title": "Mayo Clinic fiber",
+     "url": "https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/fiber/art-20043983"
+    }
+   ]
+  },
+  {
+   "id": "F013",
+   "topic": "Fiber",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Dietary fiber is a \"nutrient of public health concern\" because most Americans don't eat enough.",
+   "source": "Dietary Guidelines for Americans",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Dietary Guidelines for Americans",
+     "title": "DGA 2020-2025 PDF",
+     "url": "https://www.dietaryguidelines.gov/sites/default/files/2021-03/Dietary_Guidelines_for_Americans-2020-2025.pdf"
+    }
+   ]
+  },
+  {
+   "id": "F014",
+   "topic": "Fiber",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Soluble fiber (oats, beans, apples) can help lower LDL cholesterol.",
+   "source": "Mayo Clinic",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Mayo Clinic",
+     "title": "Mayo Clinic fiber",
+     "url": "https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/fiber/art-20043983"
+    }
+   ]
+  },
+  {
+   "id": "F015",
+   "topic": "Fiber",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Add fiber gradually and drink water with it. A sudden big jump can cause gas and bloating.",
+   "source": "Mayo Clinic",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Mayo Clinic",
+     "title": "Mayo Clinic fiber",
+     "url": "https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/fiber/art-20043983"
+    }
+   ]
+  },
+  {
+   "id": "F016",
+   "topic": "Fiber",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Whole fruit has more fiber than fruit juice. Juicing removes most of it.",
+   "source": "Mayo Clinic",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Mayo Clinic",
+     "title": "Mayo Clinic fiber",
+     "url": "https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/fiber/art-20043983"
+    }
+   ]
+  },
+  {
+   "id": "F017",
+   "topic": "Fiber",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2026",
+   "text": "The 2025-2030 guidelines give fiber more attention but put no single gram target on realfood.gov. Quiz the 14 g / 1,000 kcal benchmark and label it \"long-standing.\"",
+   "source": "Dietary Guidelines for Americans 2025–2030",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Dietary Guidelines for Americans 2025–2030",
+     "title": "realfood.gov",
+     "url": "https://realfood.gov/"
+    },
+    {
+     "org": "Oklahoma State University Extension",
+     "title": "Oklahoma State Extension summary",
+     "url": "https://extension.okstate.edu/fact-sheets/the-new-dietary-guidelines-for-americans-2025-2030"
+    }
+   ]
+  },
+  {
+   "id": "F018",
+   "topic": "Sugar and sweeteners",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2026",
+   "text": "The new US guidelines say added sugar is \"not recommended.\" When eaten, it should be no more than 10 g per meal. The previous limit was under 10% of daily calories, about 50 g on 2,000 calories.",
+   "source": "American Academy of Family Physicians",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "American Academy of Family Physicians",
+     "title": "AAFP",
+     "url": "https://aafp.org/afp/2026/0700/practice-guidelines-dietary-guidelines.print"
+    },
+    {
+     "org": "Harvard T.H. Chan School of Public Health",
+     "title": "Harvard",
+     "url": "https://nutritionsource.hsph.harvard.edu/2026/01/09/dietary-guidelines-for-americans-2025-2030/"
+    }
+   ]
+  },
+  {
+   "id": "F019",
+   "topic": "Sugar and sweeteners",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2026",
+   "text": "Children should avoid all added sugar until about age 10. Harvard says \"until age 10\"; AAFP says \"younger than 11.\" The old rule was under 2 years. Why: the age limit rose a lot.",
+   "source": "American Academy of Family Physicians",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "American Academy of Family Physicians",
+     "title": "AAFP",
+     "url": "https://aafp.org/afp/2026/0700/practice-guidelines-dietary-guidelines.print"
+    },
+    {
+     "org": "Harvard T.H. Chan School of Public Health",
+     "title": "Harvard",
+     "url": "https://nutritionsource.hsph.harvard.edu/2026/01/09/dietary-guidelines-for-americans-2025-2030/"
+    }
+   ]
+  },
+  {
+   "id": "F020",
+   "topic": "Sugar and sweeteners",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "WHO: free sugars should be under 10% of energy, and ideally under 5% (about 25 g, or 6 teaspoons, a day).",
+   "source": "World Health Organization",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "World Health Organization",
+     "title": "WHO healthy diet fact sheet",
+     "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+    },
+    {
+     "org": "World Health Organization",
+     "title": "WHO sugars guideline",
+     "url": "https://www.who.int/publications/i/item/9789241549028"
+    }
+   ]
+  },
+  {
+   "id": "F021",
+   "topic": "Sugar and sweeteners",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "American Heart Association: added sugar no more than about 25 g (6 tsp) a day for women and 36 g (9 tsp) for men.",
+   "source": "American Heart Association",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "American Heart Association",
+     "title": "AHA",
+     "url": "https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/sugar/how-much-sugar-is-too-much"
+    }
+   ]
+  },
+  {
+   "id": "F022",
+   "topic": "Sugar and sweeteners",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The Nutrition Facts label lists \"Includes X g Added Sugars,\" and the Daily Value for added sugars is 50 g.",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA added sugars",
+     "url": "https://www.fda.gov/food/nutrition-facts-label/added-sugars-nutrition-facts-label"
+    }
+   ]
+  },
+  {
+   "id": "F023",
+   "topic": "Sugar and sweeteners",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Babies under 12 months should not be given honey (risk of infant botulism).",
+   "source": "Dietary Guidelines for Americans",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Dietary Guidelines for Americans",
+     "title": "DGA 2020-2025 PDF",
+     "url": "https://www.dietaryguidelines.gov/sites/default/files/2021-03/Dietary_Guidelines_for_Americans-2020-2025.pdf"
+    }
+   ]
+  },
+  {
+   "id": "F024",
+   "topic": "Sugar and sweeteners",
+   "kind": "fact",
+   "status": "official-only",
+   "changed": null,
+   "text": "WHO (May 2023) advises against using non-sugar sweeteners to control weight. It is a \"conditional\" recommendation. Fact as WHO's position; whether sweeteners harm health is",
+   "source": "World Health Organization",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "World Health Organization",
+     "title": "WHO news",
+     "url": "https://www.who.int/news/item/15-05-2023-who-advises-not-to-use-non-sugar-sweeteners-for-weight-control-in-newly-released-guideline"
+    }
+   ]
+  },
+  {
+   "id": "F025",
+   "topic": "Sugar and sweeteners",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "In 2023, IARC classed aspartame as \"possibly carcinogenic\" (Group 2B). JECFA kept the acceptable daily intake at 40 mg per kg body weight. Why: \"possible hazard\" is not the same as \"risk at normal intake.\"",
+   "source": "World Health Organization",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "World Health Organization",
+     "title": "WHO",
+     "url": "https://www.who.int/news/item/14-07-2023-aspartame-hazard-and-risk-assessment-results-released"
+    }
+   ]
+  },
+  {
+   "id": "F026",
+   "topic": "Sugar and sweeteners",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2026",
+   "text": "The new guidelines say to limit low- and no-calorie sweeteners, artificial dyes, flavors, and preservatives.",
+   "source": "American Academy of Family Physicians",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "American Academy of Family Physicians",
+     "title": "AAFP",
+     "url": "https://aafp.org/afp/2026/0700/practice-guidelines-dietary-guidelines.print"
+    }
+   ]
+  },
+  {
+   "id": "F027",
+   "topic": "Sugar and sweeteners",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Sugar makes kids hyperactive.\" Why: blinded studies, summarized in a 1995 JAMA meta-analysis, found no effect on behavior.",
+   "source": "Published research",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Published research",
+     "title": "PubMed search: Wolraich 1995 sugar behavior meta-analysis",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Wolraich+effect+of+sugar+on+behavior+or+cognition+in+children+meta-analysis"
+    }
+   ]
+  },
+  {
+   "id": "F028",
+   "topic": "Sugar and sweeteners",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Honey, agave, or brown sugar don't count as added sugar.\" Why: FDA counts honey and syrups as added sugars when they are added to foods.",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA added sugars",
+     "url": "https://www.fda.gov/food/nutrition-facts-label/added-sugars-nutrition-facts-label"
+    }
+   ]
+  },
+  {
+   "id": "F029",
+   "topic": "Salt and sodium",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "US limit: under 2,300 mg sodium a day for ages 14 and up. This is unchanged in the 2025-2030 guidelines, which add that very active people may need more because of sweat. Lower limits for kids: under 1,200 mg (ages 1-3), 1,500 mg (4-8), 1,800 mg (9-13).",
+   "source": "Dietary Guidelines for Americans 2025–2030",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Dietary Guidelines for Americans 2025–2030",
+     "title": "NMSU-hosted DGA 2025-2030 PDF",
+     "url": "https://sandovalextension.nmsu.edu/documents/Dietary-Guidelines-for-Americans-2025-2030.pdf"
+    }
+   ]
+  },
+  {
+   "id": "F030",
+   "topic": "Salt and sodium",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "under 2,000 mg sodium a day, which is under 5 g of salt (about 1 teaspoon).",
+   "source": "World Health Organization",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "World Health Organization",
+     "title": "WHO salt reduction",
+     "url": "https://www.who.int/news-room/fact-sheets/detail/salt-reduction"
+    }
+   ]
+  },
+  {
+   "id": "F031",
+   "topic": "Salt and sodium",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The AHA's ideal limit for most adults is 1,500 mg a day, with 2,300 mg as the upper limit.",
+   "source": "American Heart Association",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "American Heart Association",
+     "title": "AHA sodium",
+     "url": "https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/sodium/how-much-sodium-should-i-eat-per-day"
+    }
+   ]
+  },
+  {
+   "id": "F032",
+   "topic": "Salt and sodium",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Americans average about 3,400 mg sodium a day, and more than 70% comes from packaged and restaurant food, not the salt shaker.",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA sodium",
+     "url": "https://www.fda.gov/food/nutrition-education-resources-materials/sodium-your-diet"
+    }
+   ]
+  },
+  {
+   "id": "F033",
+   "topic": "Salt and sodium",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "One teaspoon of table salt has about 2,300 mg sodium, a whole day's limit.",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA sodium",
+     "url": "https://www.fda.gov/food/nutrition-education-resources-materials/sodium-your-diet"
+    }
+   ]
+  },
+  {
+   "id": "F034",
+   "topic": "Salt and sodium",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Sea salt or pink salt is lower in sodium than table salt.\" Why: gram for gram they have about the same sodium.",
+   "source": "American Heart Association",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "American Heart Association",
+     "title": "AHA sea salt vs table salt",
+     "url": "https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/sodium/sea-salt-vs-table-salt"
+    }
+   ]
+  },
+  {
+   "id": "F035",
+   "topic": "Salt and sodium",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Most sea salts and kosher salts are not iodized. Only \"iodized\" salt reliably supplies iodine.",
+   "source": "NIH Office of Dietary Supplements",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH Office of Dietary Supplements",
+     "title": "NIH ODS iodine",
+     "url": "https://ods.od.nih.gov/factsheets/Iodine-Consumer/"
+    }
+   ]
+  },
+  {
+   "id": "F036",
+   "topic": "Fats",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Saturated fat should stay under 10% of calories, about 22 g on 2,000 calories. This is unchanged in 2026.",
+   "source": "Harvard T.H. Chan School of Public Health",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Harvard T.H. Chan School of Public Health",
+     "title": "Harvard",
+     "url": "https://nutritionsource.hsph.harvard.edu/2026/01/09/dietary-guidelines-for-americans-2025-2030/"
+    }
+   ]
+  },
+  {
+   "id": "F037",
+   "topic": "Fats",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The AHA goes stricter: about 5-6% of calories from saturated fat for people who need to lower LDL.",
+   "source": "American Heart Association",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "American Heart Association",
+     "title": "AHA saturated fat",
+     "url": "https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/fats/saturated-fats"
+    }
+   ]
+  },
+  {
+   "id": "F038",
+   "topic": "Fats",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Harvard's arithmetic: 3 full-fat dairy servings is about 17 g saturated fat. Adding 1 tbsp butter (7 g) or beef tallow (6 g) goes over the 22 g limit.",
+   "source": "Harvard T.H. Chan School of Public Health",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Harvard T.H. Chan School of Public Health",
+     "title": "Harvard",
+     "url": "https://nutritionsource.hsph.harvard.edu/2026/01/09/dietary-guidelines-for-americans-2025-2030/"
+    }
+   ]
+  },
+  {
+   "id": "F039",
+   "topic": "Fats",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Artificial trans fat from partially hydrogenated oils is no longer allowed in US foods. The FDA's 2015 decision took full effect after extensions ending in 2020.",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA trans fat",
+     "url": "https://www.fda.gov/food/food-additives-petitions/trans-fat"
+    }
+   ]
+  },
+  {
+   "id": "F040",
+   "topic": "Fats",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "A label can say \"0 g trans fat\" if a serving has under 0.5 g. Why: small amounts can add up across servings.",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA trans fat",
+     "url": "https://www.fda.gov/food/food-additives-petitions/trans-fat"
+    }
+   ]
+  },
+  {
+   "id": "F041",
+   "topic": "Fats",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Cutting saturated fat for at least 2 years reduced combined cardiovascular events by about 17% (Cochrane 2020), especially when it was replaced with unsaturated fat.",
+   "source": "Cochrane",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Cochrane",
+     "title": "Cochrane CD011737",
+     "url": "https://www.cochranelibrary.com/cdsr/doi/10.1002/14651858.CD011737.pub3/full"
+    }
+   ]
+  },
+  {
+   "id": "F042",
+   "topic": "Fats",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The AHA recommends 2 servings of fish (especially fatty fish) per week, 3.5 oz each.",
+   "source": "American Heart Association",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "American Heart Association",
+     "title": "AHA fish and omega-3",
+     "url": "https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/fats/fish-and-omega-3-fatty-acids"
+    }
+   ]
+  },
+  {
+   "id": "F043",
+   "topic": "Fats",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2026",
+   "text": "The new guidelines prefer non-seed oils such as olive oil for cooking and list butter and beef tallow as cooking fats. Harvard counters that soybean and canola oils are better sources of essential fatty acids. Fact as \"what the 2026 guidelines say\" only.",
+   "source": "American Academy of Family Physicians",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "American Academy of Family Physicians",
+     "title": "AAFP",
+     "url": "https://aafp.org/afp/2026/0700/practice-guidelines-dietary-guidelines.print"
+    },
+    {
+     "org": "Harvard T.H. Chan School of Public Health",
+     "title": "Harvard",
+     "url": "https://nutritionsource.hsph.harvard.edu/2026/01/09/dietary-guidelines-for-americans-2025-2030/"
+    }
+   ]
+  },
+  {
+   "id": "F044",
+   "topic": "Fats",
+   "kind": "debated",
+   "status": "debated",
+   "changed": null,
+   "text": "\"Seed oils cause inflammation\" or \"seed oils are healthy.\" Why: randomized trials reviewed in the literature found linoleic acid does not raise inflammation, and a 2025 observational study (~1,900 people) linked higher blood linoleic acid to *lower* inflammation. Federal messaging now leans the other way. A safe quiz line: \"Trials have not shown seed oils raise inflammation markers,\" but even that is contested publicly.",
+   "source": "EUFIC",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Published research",
+     "title": "PMC review",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11600290/"
+    },
+    {
+     "org": "News report",
+     "title": "ScienceDaily on Nutrition 2025 study",
+     "url": "https://www.sciencedaily.com/releases/2025/06/250621103446.htm"
+    },
+    {
+     "org": "EUFIC",
+     "title": "EUFIC",
+     "url": "https://www.eufic.org/en/misinformation/article/do-seed-oils-cause-inflammation"
+    }
+   ]
+  },
+  {
+   "id": "F045",
+   "topic": "Fats",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Eating fat makes you fat.\" Why: weight change comes from total calories. Fat is calorie-dense (9 kcal/g), but low-fat diets don't beat other diets for weight loss.",
+   "source": "Harvard T.H. Chan School of Public Health",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Harvard T.H. Chan School of Public Health",
+     "title": "Harvard fats and cholesterol",
+     "url": "https://nutritionsource.hsph.harvard.edu/what-should-you-eat/fats-and-cholesterol/"
+    }
+   ]
+  },
+  {
+   "id": "F046",
+   "topic": "Hydration",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The National Academies' adequate total fluid intake is about 15.5 cups (3.7 L) a day for men and 11.5 cups (2.7 L) for women, including water from food.",
+   "source": "Mayo Clinic",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Mayo Clinic",
+     "title": "Mayo Clinic water",
+     "url": "https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256"
+    }
+   ]
+  },
+  {
+   "id": "F047",
+   "topic": "Hydration",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "About 20% of daily water usually comes from food.",
+   "source": "Mayo Clinic",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Mayo Clinic",
+     "title": "Mayo Clinic water",
+     "url": "https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256"
+    }
+   ]
+  },
+  {
+   "id": "F048",
+   "topic": "Hydration",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Everyone needs exactly 8 glasses of water a day.\" Why: it's a reasonable goal for many people, but needs vary with size, activity, and climate, and other drinks and food count.",
+   "source": "Mayo Clinic",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Mayo Clinic",
+     "title": "Mayo Clinic water",
+     "url": "https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256"
+    }
+   ]
+  },
+  {
+   "id": "F049",
+   "topic": "Hydration",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Coffee and tea don't count toward hydration.\" Why: caffeinated drinks still add to daily fluid.",
+   "source": "Mayo Clinic",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Mayo Clinic",
+     "title": "Mayo Clinic water",
+     "url": "https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256"
+    }
+   ]
+  },
+  {
+   "id": "F050",
+   "topic": "Hydration",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Pale yellow urine and rarely feeling thirsty are signs you're likely drinking enough. Drinking far too much water can dangerously lower blood sodium (hyponatremia).",
+   "source": "Mayo Clinic",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Mayo Clinic",
+     "title": "Mayo Clinic water",
+     "url": "https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256"
+    }
+   ]
+  },
+  {
+   "id": "F051",
+   "topic": "Caffeine",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The FDA says up to 400 mg of caffeine a day (about 4-5 cups of coffee) is generally not linked to harmful effects in healthy adults.",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA caffeine",
+     "url": "https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much"
+    }
+   ]
+  },
+  {
+   "id": "F052",
+   "topic": "Caffeine",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "In pregnancy, the American College of Obstetricians and Gynecologists says under 200 mg a day.",
+   "source": "ACOG",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "ACOG",
+     "title": "ACOG",
+     "url": "https://www.acog.org/clinical/clinical-guidance/committee-opinion/articles/2010/08/moderate-caffeine-consumption-during-pregnancy"
+    }
+   ]
+  },
+  {
+   "id": "F053",
+   "topic": "Caffeine",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Decaf is not caffeine-free. It usually still has a small amount (FDA: often about 2-15 mg per 8-oz cup).",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA caffeine",
+     "url": "https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much"
+    }
+   ]
+  },
+  {
+   "id": "F054",
+   "topic": "Caffeine",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Pure powdered and liquid caffeine are dangerous: a teaspoon of powder can equal about 28 cups of coffee. The FDA has acted against bulk sales.",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA caffeine",
+     "url": "https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much"
+    }
+   ]
+  },
+  {
+   "id": "F055",
+   "topic": "Caffeine",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Caffeine 6 hours before bed still measurably cut sleep in a lab study (Drake et al., 2013). Why: caffeine stays in the body for hours.",
+   "source": "Published research",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Published research",
+     "title": "PubMed search: Drake 2013 caffeine 0 3 6 hours before bed",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Drake+2013+caffeine+effects+on+sleep+taken+0+3+or+6+hours+before+going+to+bed"
+    }
+   ]
+  },
+  {
+   "id": "F056",
+   "topic": "Alcohol",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2026",
+   "text": "The 2025-2030 guidelines dropped the old numeric limits (up to 2 drinks a day for men, 1 for women) and now just say \"consume less alcohol for better health,\" with clear avoid-advice for situations such as pregnancy.",
+   "source": "Harvard T.H. Chan School of Public Health",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Harvard T.H. Chan School of Public Health",
+     "title": "Harvard",
+     "url": "https://nutritionsource.hsph.harvard.edu/2026/01/09/dietary-guidelines-for-americans-2025-2030/"
+    },
+    {
+     "org": "News report",
+     "title": "PBS",
+     "url": "https://pbs.org/newshour/health/heres-whats-in-new-dietary-guidelines-from-the-trump-administration"
+    }
+   ]
+  },
+  {
+   "id": "F057",
+   "topic": "Alcohol",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2025",
+   "text": "The January 2025 US Surgeon General advisory calls alcohol the third leading preventable cause of cancer in the US, after tobacco and obesity. It is linked to about 100,000 cancer cases and about 20,000 cancer deaths a year.",
+   "source": "US Surgeon General",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "US Surgeon General",
+     "title": "HHS advisory PDF",
+     "url": "https://www.hhs.gov/sites/default/files/oash-alcohol-cancer-risk.pdf"
+    },
+    {
+     "org": "Published research",
+     "title": "PubMed record",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/40367254/"
+    }
+   ]
+  },
+  {
+   "id": "F058",
+   "topic": "Alcohol",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "IARC (WHO) classes alcohol as a Group 1 carcinogen, the same category as tobacco smoke and asbestos (the category means strength of evidence, not size of risk).",
+   "source": "US Surgeon General",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "US Surgeon General",
+     "title": "HHS advisory PDF",
+     "url": "https://www.hhs.gov/sites/default/files/oash-alcohol-cancer-risk.pdf"
+    }
+   ]
+  },
+  {
+   "id": "F059",
+   "topic": "Alcohol",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The WHO says there is no safe level of alcohol for health. (The US advisory says there's no precise safe threshold for cancer risk.) SETTLED as WHO's position. V via coverage. NBC News; R WHO Europe statement",
+   "source": "World Health Organization",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "News report",
+     "title": "NBC News",
+     "url": "https://www.nbcnews.com/health/cancer/cancer-warning-alcohol-overdue-doctors-surgeon-general-rcna186163"
+    },
+    {
+     "org": "World Health Organization",
+     "title": "WHO Europe statement",
+     "url": "https://www.who.int/europe/news/item/04-01-2023-no-level-of-alcohol-consumption-is-safe-for-our-health"
+    }
+   ]
+  },
+  {
+   "id": "F060",
+   "topic": "Alcohol",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "A US \"standard drink\" has 14 g of pure alcohol: 12 oz beer (5%), 5 oz wine (12%), or 1.5 oz spirits (40%).",
+   "source": "NIH",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH",
+     "title": "NIAAA standard drink",
+     "url": "https://www.niaaa.nih.gov/alcohols-effects-health/what-standard-drink"
+    }
+   ]
+  },
+  {
+   "id": "F061",
+   "topic": "Alcohol",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Coffee or a cold shower sobers you up.\" Why: only time lowers blood alcohol.",
+   "source": "NIH",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH",
+     "title": "NIAAA alcohol overdose",
+     "url": "https://www.niaaa.nih.gov/publications/brochures-and-fact-sheets/understanding-dangers-of-alcohol-overdose"
+    }
+   ]
+  },
+  {
+   "id": "F062",
+   "topic": "Alcohol",
+   "kind": "debated",
+   "status": "debated",
+   "changed": null,
+   "text": "\"A glass of red wine a day is good for your heart.\" Why: older observational studies suggested benefits, but newer analyses question them, and no health body advises starting to drink. Possible quiz framing: \"No US agency recommends starting to drink for health\" (",
+   "source": "American Heart Association",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "American Heart Association",
+     "title": "AHA alcohol",
+     "url": "https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/nutrition-basics/alcohol-and-heart-health"
+    }
+   ]
+  },
+  {
+   "id": "F063",
+   "topic": "Alcohol",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The advisory recommends updating alcohol warning labels to include cancer risk. Labels change only by act of Congress, and none had changed as of the coverage found.",
+   "source": "US Surgeon General",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "News report",
+     "title": "Fortune",
+     "url": "https://fortune.com/well/2025/01/03/surgeon-general-cancer-warning-labels-alcohol/"
+    }
+   ]
+  },
+  {
+   "id": "F064",
+   "topic": "Vitamins and minerals",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Vitamin D RDA: 600 IU (15 mcg) for ages 1-70, 800 IU (20 mcg) for 71+, and 400 IU (10 mcg) for infants. Upper limit for adults: 4,000 IU (100 mcg).",
+   "source": "NIH Office of Dietary Supplements",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH Office of Dietary Supplements",
+     "title": "NIH ODS vitamin D",
+     "url": "https://ods.od.nih.gov/factsheets/VitaminD-Consumer/"
+    }
+   ]
+  },
+  {
+   "id": "F065",
+   "topic": "Vitamins and minerals",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2024",
+   "text": "The Endocrine Society's 2024 guideline advises *against* routine vitamin D blood tests in healthy adults. It also suggests against routine high-dose supplements (above the RDA) for healthy adults 50-74. It suggests supplementing for children 1-18, pregnancy, high-risk prediabetes, and adults 75+.",
+   "source": "Endocrine Society",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Endocrine Society",
+     "title": "Endocrine Society",
+     "url": "https://www.endocrine.org/clinical-practice-guidelines/vitamin-d-for-prevention-of-disease"
+    },
+    {
+     "org": "Published research",
+     "title": "PubMed 38828931",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/38828931/"
+    },
+    {
+     "org": "American Academy of Family Physicians",
+     "title": "AAFP 2026 summary",
+     "url": "https://www.aafp.org/afp/2026/0300/practice-guidelines-vitamin-d-disease-prevention.html"
+    }
+   ]
+  },
+  {
+   "id": "F066",
+   "topic": "Vitamins and minerals",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Vitamin B12 RDA for adults: 2.4 mcg. B12 occurs naturally only in animal foods, so vegans need fortified foods or supplements.",
+   "source": "NIH Office of Dietary Supplements",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH Office of Dietary Supplements",
+     "title": "NIH ODS B12",
+     "url": "https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/"
+    }
+   ]
+  },
+  {
+   "id": "F067",
+   "topic": "Vitamins and minerals",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Older adults, and people taking metformin or acid-reducing drugs (PPIs), are more likely to run low on B12.",
+   "source": "NIH Office of Dietary Supplements",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH Office of Dietary Supplements",
+     "title": "NIH ODS B12",
+     "url": "https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/"
+    }
+   ]
+  },
+  {
+   "id": "F068",
+   "topic": "Vitamins and minerals",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Iron RDA: men 8 mg, women 19-50 18 mg, pregnancy 27 mg. Vegetarians may need about 1.8 times more because plant (non-heme) iron is absorbed less well.",
+   "source": "NIH Office of Dietary Supplements",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH Office of Dietary Supplements",
+     "title": "NIH ODS iron",
+     "url": "https://ods.od.nih.gov/factsheets/Iron-Consumer/"
+    }
+   ]
+  },
+  {
+   "id": "F069",
+   "topic": "Vitamins and minerals",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Vitamin C eaten with plant iron sources boosts iron absorption.",
+   "source": "NIH Office of Dietary Supplements",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH Office of Dietary Supplements",
+     "title": "NIH ODS iron",
+     "url": "https://ods.od.nih.gov/factsheets/Iron-Consumer/"
+    }
+   ]
+  },
+  {
+   "id": "F070",
+   "topic": "Vitamins and minerals",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Spinach is a top iron source.\" Why: spinach has iron, but its oxalates block much of the absorption. (Also skip the \"decimal-point error\" origin story; that story is itself disputed.)",
+   "source": "Harvard T.H. Chan School of Public Health",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Harvard T.H. Chan School of Public Health",
+     "title": "Harvard iron",
+     "url": "https://nutritionsource.hsph.harvard.edu/iron/"
+    }
+   ]
+  },
+  {
+   "id": "F071",
+   "topic": "Vitamins and minerals",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Calcium RDA: 1,000 mg for adults 19-50, and 1,200 mg for women 51+ and men 71+.",
+   "source": "NIH Office of Dietary Supplements",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH Office of Dietary Supplements",
+     "title": "NIH ODS calcium",
+     "url": "https://ods.od.nih.gov/factsheets/Calcium-Consumer/"
+    }
+   ]
+  },
+  {
+   "id": "F072",
+   "topic": "Vitamins and minerals",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The body absorbs calcium best in doses of 500 mg or less at a time, so split larger supplement doses.",
+   "source": "NIH Office of Dietary Supplements",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH Office of Dietary Supplements",
+     "title": "NIH ODS calcium (health professional)",
+     "url": "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/"
+    }
+   ]
+  },
+  {
+   "id": "F073",
+   "topic": "Vitamins and minerals",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Iodine RDA: 150 mcg for adults and 220 mcg in pregnancy. Iodized salt is a main US source.",
+   "source": "NIH Office of Dietary Supplements",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH Office of Dietary Supplements",
+     "title": "NIH ODS iodine",
+     "url": "https://ods.od.nih.gov/factsheets/Iodine-Consumer/"
+    }
+   ]
+  },
+  {
+   "id": "F074",
+   "topic": "Vitamins and minerals",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Magnesium RDA: men 400-420 mg, women 310-320 mg. The upper limit from *supplements* is 350 mg; too much causes diarrhea. Food magnesium has no such limit.",
+   "source": "NIH Office of Dietary Supplements",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH Office of Dietary Supplements",
+     "title": "NIH ODS magnesium",
+     "url": "https://ods.od.nih.gov/factsheets/Magnesium-Consumer/"
+    }
+   ]
+  },
+  {
+   "id": "F075",
+   "topic": "Vitamins and minerals",
+   "kind": "debated",
+   "status": "debated",
+   "changed": null,
+   "text": "\"Magnesium supplements improve sleep.\" Why: the evidence is small and mixed.",
+   "source": "NIH Office of Dietary Supplements",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH Office of Dietary Supplements",
+     "title": "NIH ODS magnesium",
+     "url": "https://ods.od.nih.gov/factsheets/Magnesium-Consumer/"
+    }
+   ]
+  },
+  {
+   "id": "F076",
+   "topic": "Vitamins and minerals",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Vitamin C prevents colds.\" Why: in the general population, regular vitamin C did not reduce how often people caught colds. It slightly shortened colds, and it helped prevention only in people under extreme physical stress (e.g., marathon runners).",
+   "source": "Cochrane",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Cochrane",
+     "title": "Cochrane vitamin C and colds",
+     "url": "https://www.cochranelibrary.com/cdsr/doi/10.1002/14651858.CD000980.pub4/full"
+    }
+   ]
+  },
+  {
+   "id": "F077",
+   "topic": "Vitamins and minerals",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Carrots give you super night vision.\" Why: vitamin A deficiency causes night blindness, so carrots only fix a deficiency; they don't improve normal eyes. (The legend is often traced to WWII British propaganda, but that origin is folklore-grade.)",
+   "source": "NIH Office of Dietary Supplements",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH Office of Dietary Supplements",
+     "title": "NIH ODS vitamin A",
+     "url": "https://ods.od.nih.gov/factsheets/VitaminA-Consumer/"
+    }
+   ]
+  },
+  {
+   "id": "F078",
+   "topic": "Vitamins and minerals",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Fat-soluble vitamins (A, D, E, K) can build up in the body, so megadoses can be toxic. Most excess water-soluble vitamins are excreted.",
+   "source": "NIH Office of Dietary Supplements",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH Office of Dietary Supplements",
+     "title": "NIH ODS vitamin A",
+     "url": "https://ods.od.nih.gov/factsheets/VitaminA-Consumer/"
+    }
+   ]
+  },
+  {
+   "id": "F079",
+   "topic": "Vitamins and minerals",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "People planning a pregnancy are advised to take 400 mcg of folic acid daily to help prevent neural tube defects.",
+   "source": "CDC",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "CDC",
+     "title": "CDC folic acid",
+     "url": "https://www.cdc.gov/folic-acid/about/index.html"
+    }
+   ]
+  },
+  {
+   "id": "F080",
+   "topic": "Vitamins and minerals",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"More vitamins always means better health.\" Why: for most healthy people eating varied food, extra vitamins add little, and some cause harm (e.g., excess vitamin A, iron overdose in children).",
+   "source": "NIH (NCCIH)",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH (NCCIH)",
+     "title": "NCCIH using supplements wisely",
+     "url": "https://www.nccih.nih.gov/health/using-dietary-supplements-wisely"
+    }
+   ]
+  },
+  {
+   "id": "F081",
+   "topic": "Food labels, \"healthy,\" \"natural,\" \"organic,\" UPF and NOVA",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "%DV rule of thumb: 5% DV or less per serving is low, and 20% DV or more is high.",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA Nutrition Facts guide",
+     "url": "https://www.fda.gov/food/nutrition-facts-label/how-understand-and-use-nutrition-facts-label"
+    }
+   ]
+  },
+  {
+   "id": "F082",
+   "topic": "Food labels, \"healthy,\" \"natural,\" \"organic,\" UPF and NOVA",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "%DV is based on a 2,000-calorie diet, which is general guidance; your own needs may differ.",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA Nutrition Facts guide",
+     "url": "https://www.fda.gov/food/nutrition-facts-label/how-understand-and-use-nutrition-facts-label"
+    }
+   ]
+  },
+  {
+   "id": "F083",
+   "topic": "Food labels, \"healthy,\" \"natural,\" \"organic,\" UPF and NOVA",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The serving size on the label reflects how much people *typically eat*. It is not a recommendation of how much you should eat.",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA Nutrition Facts guide",
+     "url": "https://www.fda.gov/food/nutrition-facts-label/how-understand-and-use-nutrition-facts-label"
+    }
+   ]
+  },
+  {
+   "id": "F084",
+   "topic": "Food labels, \"healthy,\" \"natural,\" \"organic,\" UPF and NOVA",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Ingredients are listed in descending order by weight, so the first ingredient is the biggest.",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA Nutrition Facts guide",
+     "url": "https://www.fda.gov/food/nutrition-facts-label/how-understand-and-use-nutrition-facts-label"
+    }
+   ]
+  },
+  {
+   "id": "F085",
+   "topic": "Food labels, \"healthy,\" \"natural,\" \"organic,\" UPF and NOVA",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2024-25",
+   "text": "FDA's updated \"healthy\" claim rule was published Dec 27, 2024 and took effect Apr 28, 2025 (after a postponement). Compliance is required by Feb 25, 2028. It removes the old total-fat and cholesterol limits and adds an added-sugar limit, so foods like nuts, salmon, and olive oil can now qualify.",
+   "source": "Federal Register",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Federal Register",
+     "title": "Federal Register",
+     "url": "https://www.federalregister.gov/documents/2024/12/27/2024-29957/food-labeling-nutrient-content-claims-definition-of-term-healthy"
+    },
+    {
+     "org": "FDA",
+     "title": "FDA",
+     "url": "https://www.fda.gov/food/hfp-constituent-updates/fda-finalizes-updated-healthy-nutrient-content-claim"
+    },
+    {
+     "org": "News report",
+     "title": "Cooley",
+     "url": "https://www.cooley.com/news/insight/2025/2025-02-11-fda-publishes-rule-updating-healthy-nutrient-content-claim"
+    }
+   ]
+  },
+  {
+   "id": "F086",
+   "topic": "Food labels, \"healthy,\" \"natural,\" \"organic,\" UPF and NOVA",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"'Natural' on a label has a strict legal definition.\" Why: the FDA has no formal definition. Its long-standing policy only means nothing artificial or synthetic has been added, and it doesn't address health or processing.",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA \"natural\"",
+     "url": "https://www.fda.gov/food/food-labeling-nutrition/use-term-natural-food-labeling"
+    }
+   ]
+  },
+  {
+   "id": "F087",
+   "topic": "Food labels, \"healthy,\" \"natural,\" \"organic,\" UPF and NOVA",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "USDA \"Organic\" means at least 95% organic ingredients. \"100% Organic\" means all. \"Made with organic...\" means at least 70%.",
+   "source": "USDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "USDA",
+     "title": "USDA AMS organic labeling",
+     "url": "https://www.ams.usda.gov/rules-regulations/organic/labeling"
+    }
+   ]
+  },
+  {
+   "id": "F088",
+   "topic": "Food labels, \"healthy,\" \"natural,\" \"organic,\" UPF and NOVA",
+   "kind": "myth",
+   "status": "official-only",
+   "changed": null,
+   "text": "\"Organic means more nutritious\" or \"organic means low-calorie.\" Why: \"organic\" describes how food is grown and processed, not its nutrients or calories. Whether organic produce is nutritionally better is DEBATED and differences are small, so quiz only the definition, not \"is it healthier.\"",
+   "source": "USDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "USDA",
+     "title": "USDA AMS organic labeling",
+     "url": "https://www.ams.usda.gov/rules-regulations/organic/labeling"
+    }
+   ]
+  },
+  {
+   "id": "F089",
+   "topic": "Food labels, \"healthy,\" \"natural,\" \"organic,\" UPF and NOVA",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Gluten-free\" on a US label means under 20 parts per million gluten.",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA gluten-free",
+     "url": "https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/gluten-free-labeling-foods"
+    }
+   ]
+  },
+  {
+   "id": "F090",
+   "topic": "Food labels, \"healthy,\" \"natural,\" \"organic,\" UPF and NOVA",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2023",
+   "text": "Sesame became the 9th major US food allergen requiring labeling, effective Jan 1, 2023 (FASTER Act).",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA food allergies",
+     "url": "https://www.fda.gov/food/food-labeling-nutrition/food-allergies"
+    }
+   ]
+  },
+  {
+   "id": "F091",
+   "topic": "Food labels, \"healthy,\" \"natural,\" \"organic,\" UPF and NOVA",
+   "kind": "fact",
+   "status": "official-only",
+   "changed": "2025",
+   "text": "The FDA proposed a front-of-package \"Nutrition Info box\" in Jan 2025, rating saturated fat, sodium, and added sugars as Low, Med, or High. It was still not final as of mid/late 2026, and FDA leadership has signaled it may revise it. Quiz it as \"proposed,\" never as \"now on packages.\"",
+   "source": "Federal Register",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Federal Register",
+     "title": "Federal Register",
+     "url": "https://www.federalregister.gov/documents/2025/01/16/2025-00778/food-labeling-front-of-package-nutrition-information"
+    },
+    {
+     "org": "FDA",
+     "title": "FDA FOP page",
+     "url": "https://www.fda.gov/food/food-labeling-nutrition/front-package-nutrition-labeling"
+    },
+    {
+     "org": "News report",
+     "title": "Bloomberg Law",
+     "url": "https://news.bloomberglaw.com/in-house-counsel/trumps-fda-weighs-revising-biden-era-food-nutrition-label-rule"
+    }
+   ]
+  },
+  {
+   "id": "F092",
+   "topic": "Food labels, \"healthy,\" \"natural,\" \"organic,\" UPF and NOVA",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2025",
+   "text": "FDA revoked authorization for Red Dye No. 3 on Jan 15, 2025. Foods have until Jan 15, 2027 and ingested drugs until Jan 18, 2028, and FDA has urged makers to remove it sooner.",
+   "source": "FDA",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA",
+     "url": "https://www.fda.gov/food/food-ingredients-packaging/fda-encourages-food-manufacturers-accelerate-phasing-out-use-fdc-red-no-3-foods-2027-deadline"
+    }
+   ]
+  },
+  {
+   "id": "F093",
+   "topic": "Food labels, \"healthy,\" \"natural,\" \"organic,\" UPF and NOVA",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "NOVA sorts foods into 4 groups: (1) unprocessed or minimally processed, (2) processed culinary ingredients, (3) processed foods, (4) ultra-processed foods. SETTLED as a description. The US has no official UPF definition yet; NOVA is the most common reference.",
+   "source": "Federal Register",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Federal Register",
+     "title": "Federal Register RFI 2025",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2025-07-25/html/2025-14089.htm"
+    }
+   ]
+  },
+  {
+   "id": "F094",
+   "topic": "Food labels, \"healthy,\" \"natural,\" \"organic,\" UPF and NOVA",
+   "kind": "fact",
+   "status": "official-only",
+   "changed": "2025-26",
+   "text": "There is no official US definition of ultra-processed food yet. FDA and USDA requested information in July 2025 and sent a proposed definition to OMB on Aug 10, 2026, but it was still unreleased as of October 2026. California's AB 1264 (2025) created the first state legal definition, for school meals.",
+   "source": "US Surgeon General",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "US Surgeon General",
+     "title": "HHS",
+     "url": "https://www.hhs.gov/press-room/hhs-announces-ultra-processed-foods-gras-reforms.html"
+    },
+    {
+     "org": "News report",
+     "title": "Greenberg Traurig Oct 2026",
+     "url": "https://www.gtlaw.com/en/insights/2026/10/more-than-research-why-the-coming-federal-definition-of-ultra-processed-foods-matters"
+    },
+    {
+     "org": "News report",
+     "title": "PBS",
+     "url": "https://pbs.org/newshour/health/why-experts-are-pushing-rfk-jr-to-release-a-federal-definition-of-ultraprocessed-foods"
+    }
+   ]
+  },
+  {
+   "id": "F095",
+   "topic": "Food labels, \"healthy,\" \"natural,\" \"organic,\" UPF and NOVA",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2026",
+   "text": "For the first time, official US guidance tells Americans to avoid \"highly processed\" food.",
+   "source": "Dietary Guidelines for Americans 2025–2030",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Dietary Guidelines for Americans 2025–2030",
+     "title": "realfood.gov",
+     "url": "https://realfood.gov/"
+    }
+   ]
+  },
+  {
+   "id": "F096",
+   "topic": "Food labels, \"healthy,\" \"natural,\" \"organic,\" UPF and NOVA",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "In a 2019 NIH inpatient trial, people ate about 500 more calories a day on an ultra-processed diet than on a minimally processed diet matched for nutrients, and they gained weight. SETTLED for that trial. Broad \"UPF causes disease X\" claims are",
+   "source": "NIH",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH",
+     "title": "NIH news release",
+     "url": "https://www.nih.gov/news-events/news-releases/eating-highly-processed-foods-linked-weight-gain"
+    }
+   ]
+  },
+  {
+   "id": "F097",
+   "topic": "Gut health and fermented foods",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "In a 10-week Stanford trial (2021), a diet high in fermented foods increased gut microbiome diversity and lowered inflammation markers. A high-fiber diet in the same period did not raise diversity.",
+   "source": "Stanford Medicine",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Stanford Medicine",
+     "title": "Stanford Medicine news",
+     "url": "https://med.stanford.edu/news/all-news/2021/07/fermented-food-diet-increases-microbiome-diversity-lowers-inflammation.html"
+    }
+   ]
+  },
+  {
+   "id": "F098",
+   "topic": "Gut health and fermented foods",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"All fermented foods contain live probiotics.\" Why: baking (sourdough bread), pasteurizing (many shelf-stable sauerkrauts), or filtering kills or removes the microbes. Look for \"live and active cultures.\"",
+   "source": "Harvard T.H. Chan School of Public Health",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Harvard T.H. Chan School of Public Health",
+     "title": "Harvard fermented foods",
+     "url": "https://nutritionsource.hsph.harvard.edu/fermented-foods/"
+    }
+   ]
+  },
+  {
+   "id": "F099",
+   "topic": "Gut health and fermented foods",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Prebiotics are mostly fibers that feed beneficial gut bacteria; probiotics are the live microbes themselves.",
+   "source": "NIH (NCCIH)",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH (NCCIH)",
+     "title": "NCCIH probiotics",
+     "url": "https://www.nccih.nih.gov/health/probiotics-usefulness-and-safety"
+    }
+   ]
+  },
+  {
+   "id": "F100",
+   "topic": "Gut health and fermented foods",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Probiotic supplements are sold as dietary supplements, so the FDA doesn't approve them for safety or effectiveness before sale. Effects depend on the strain.",
+   "source": "NIH (NCCIH)",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH (NCCIH)",
+     "title": "NCCIH probiotics",
+     "url": "https://www.nccih.nih.gov/health/probiotics-usefulness-and-safety"
+    }
+   ]
+  },
+  {
+   "id": "F101",
+   "topic": "Gut health and fermented foods",
+   "kind": "debated",
+   "status": "debated",
+   "changed": null,
+   "text": "\"Everyone should take a daily probiotic.\" Why: there is no general recommendation, and evidence is strain- and condition-specific.",
+   "source": "NIH (NCCIH)",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH (NCCIH)",
+     "title": "NCCIH probiotics",
+     "url": "https://www.nccih.nih.gov/health/probiotics-usefulness-and-safety"
+    }
+   ]
+  },
+  {
+   "id": "F102",
+   "topic": "Sleep and nutrition",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Adults 18-60 need 7 or more hours of sleep a night. Teens 13-18 need 8-10 hours.",
+   "source": "CDC",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "CDC",
+     "title": "CDC sleep",
+     "url": "https://www.cdc.gov/sleep/about/index.html"
+    }
+   ]
+  },
+  {
+   "id": "F103",
+   "topic": "Sleep and nutrition",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "About 1 in 3 US adults report not getting enough sleep.",
+   "source": "CDC",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "CDC",
+     "title": "CDC sleep data",
+     "url": "https://www.cdc.gov/sleep/data-research/facts-stats/adults-sleep-facts-and-stats.html"
+    }
+   ]
+  },
+  {
+   "id": "F104",
+   "topic": "Sleep and nutrition",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"A nightcap helps you sleep better.\" Why: alcohol can make you drowsy, but it disrupts sleep later in the night.",
+   "source": "NIH",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH",
+     "title": "NIAAA alcohol and sleep (Alcohol Research)",
+     "url": "https://www.niaaa.nih.gov/publications/alcohol-and-sleep"
+    }
+   ]
+  },
+  {
+   "id": "F105",
+   "topic": "Sleep and nutrition",
+   "kind": "fact",
+   "status": "debated",
+   "changed": null,
+   "text": "There is some evidence that blue light affects the body clock, so the AAO suggests no screens 2-3 hours before bed. Fine as \"AAO suggests\"; the exact size of the effect is",
+   "source": "American Academy of Ophthalmology",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "American Academy of Ophthalmology",
+     "title": "AAO blue light",
+     "url": "https://aao.org/eye-health/tips-prevention/should-you-be-worried-about-blue-light"
+    }
+   ]
+  },
+  {
+   "id": "F106",
+   "topic": "Eyes and screens",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Blue light from screens damages your eyes.\" Why: the AAO says there is no scientific evidence that screen light damages the eye.",
+   "source": "American Academy of Ophthalmology",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "American Academy of Ophthalmology",
+     "title": "AAO",
+     "url": "https://aao.org/eye-health/tips-prevention/should-you-be-worried-about-blue-light"
+    }
+   ]
+  },
+  {
+   "id": "F107",
+   "topic": "Eyes and screens",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"You need blue-light-blocking glasses for computer work.\" Why: the AAO doesn't recommend them, and a study found blue filters were no better than neutral filters for eye strain.",
+   "source": "American Academy of Ophthalmology",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "American Academy of Ophthalmology",
+     "title": "AAO computer glasses",
+     "url": "https://aao.org/eye-health/tips-prevention/are-computer-glasses-worth-it"
+    }
+   ]
+  },
+  {
+   "id": "F108",
+   "topic": "Eyes and screens",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The 20-20-20 rule: every 20 minutes, look at something at least 20 feet away for at least 20 seconds.",
+   "source": "American Academy of Ophthalmology",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "American Academy of Ophthalmology",
+     "title": "AAO newsroom",
+     "url": "https://aao.org/newsroom/news-releases/detail/protect-your-eyes-in-home-office"
+    }
+   ]
+  },
+  {
+   "id": "F109",
+   "topic": "Eyes and screens",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Screen eye strain comes mainly from blinking less while staring. It is temporary and doesn't cause lasting damage.",
+   "source": "American Academy of Ophthalmology",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "American Academy of Ophthalmology",
+     "title": "AAO",
+     "url": "https://aao.org/eye-health/tips-prevention/should-you-be-worried-about-blue-light"
+    }
+   ]
+  },
+  {
+   "id": "F110",
+   "topic": "Sun and skin",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The American Academy of Dermatology recommends broad-spectrum, water-resistant sunscreen of SPF 30 or higher.",
+   "source": "American Academy of Dermatology",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "American Academy of Dermatology",
+     "title": "AAD how to apply sunscreen",
+     "url": "https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen"
+    }
+   ]
+  },
+  {
+   "id": "F111",
+   "topic": "Sun and skin",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Reapply sunscreen about every 2 hours, and after swimming or sweating.",
+   "source": "American Academy of Dermatology",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "American Academy of Dermatology",
+     "title": "AAD how to apply sunscreen",
+     "url": "https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen"
+    }
+   ]
+  },
+  {
+   "id": "F112",
+   "topic": "Sun and skin",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Most adults need about 1 ounce of sunscreen, roughly a shot glass full, to cover exposed skin.",
+   "source": "American Academy of Dermatology",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "American Academy of Dermatology",
+     "title": "AAD how to apply sunscreen",
+     "url": "https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen"
+    }
+   ]
+  },
+  {
+   "id": "F113",
+   "topic": "Sun and skin",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"You don't need sunscreen on cloudy days.\" Why: the AAD says up to 80% of the sun's UV rays can pass through clouds.",
+   "source": "American Academy of Dermatology",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "American Academy of Dermatology",
+     "title": "AAD sunscreen FAQs",
+     "url": "https://www.aad.org/public/everyday-care/sun-protection/sunscreen-patients/sunscreen-faqs"
+    }
+   ]
+  },
+  {
+   "id": "F114",
+   "topic": "Sun and skin",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"People with darker skin don't need sunscreen.\" Why: everyone can get skin cancer, and in darker skin it is often diagnosed later.",
+   "source": "American Academy of Dermatology",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "American Academy of Dermatology",
+     "title": "AAD sunscreen FAQs",
+     "url": "https://www.aad.org/public/everyday-care/sun-protection/sunscreen-patients/sunscreen-faqs"
+    }
+   ]
+  },
+  {
+   "id": "F115",
+   "topic": "Sun and skin",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "About 1 in 5 Americans will develop skin cancer by age 70.",
+   "source": "American Academy of Dermatology",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "American Academy of Dermatology",
+     "title": "AAD skin cancer stats",
+     "url": "https://www.aad.org/media/stats-skin-cancer"
+    }
+   ]
+  },
+  {
+   "id": "F116",
+   "topic": "Sun and skin",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Snow can reflect up to 80% of UV rays, so winter sports can still burn you.",
+   "source": "EPA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "EPA",
+     "title": "EPA UV Index",
+     "url": "https://www.epa.gov/sunsafety/uv-index-scale-0"
+    }
+   ]
+  },
+  {
+   "id": "F117",
+   "topic": "Heart health",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Heart disease is the leading cause of death in the US.",
+   "source": "CDC",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "CDC",
+     "title": "CDC heart disease facts",
+     "url": "https://www.cdc.gov/heart-disease/data-research/facts-stats/index.html"
+    }
+   ]
+  },
+  {
+   "id": "F118",
+   "topic": "Heart health",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "A normal blood pressure is under 120/80 mm Hg.",
+   "source": "American Heart Association",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "American Heart Association",
+     "title": "AHA BP readings",
+     "url": "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings"
+    }
+   ]
+  },
+  {
+   "id": "F119",
+   "topic": "Heart health",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The AHA's \"Life's Essential 8\" for heart health: diet, physical activity, nicotine exposure, sleep, weight, cholesterol, blood sugar, and blood pressure. Sleep was added in 2022.",
+   "source": "American Heart Association",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "American Heart Association",
+     "title": "AHA Life's Essential 8",
+     "url": "https://www.heart.org/en/healthy-living/healthy-lifestyle/lifes-essential-8"
+    }
+   ]
+  },
+  {
+   "id": "F120",
+   "topic": "Heart health",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Adults should get at least 150 minutes of moderate activity a week plus muscle-strengthening on 2 days.",
+   "source": "Dietary Guidelines for Americans",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Dietary Guidelines for Americans",
+     "title": "ODPHP Physical Activity Guidelines",
+     "url": "https://odphp.health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines"
+    }
+   ]
+  },
+  {
+   "id": "F121",
+   "topic": "Heart health",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Heart attacks always come with crushing chest pain.\" Why: women in particular more often have shortness of breath, nausea, or back or jaw pain.",
+   "source": "American Heart Association",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "American Heart Association",
+     "title": "AHA heart attack symptoms in women",
+     "url": "https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack/heart-attack-symptoms-in-women"
+    }
+   ]
+  },
+  {
+   "id": "F122",
+   "topic": "Heart health",
+   "kind": "debated",
+   "status": "debated",
+   "changed": null,
+   "text": "\"Eggs raise your cholesterol and should be avoided\" or the opposite, \"dietary cholesterol doesn't matter at all.\" Why: the evidence is nuanced; it depends on the person and on what eggs replace.",
+   "source": "Harvard T.H. Chan School of Public Health",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Harvard T.H. Chan School of Public Health",
+     "title": "Harvard eggs",
+     "url": "https://nutritionsource.hsph.harvard.edu/food-features/eggs/"
+    }
+   ]
+  },
+  {
+   "id": "F123",
+   "topic": "Blood sugar",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "About 98 million US adults (more than 1 in 3) have prediabetes, and more than 8 in 10 of them don't know it.",
+   "source": "CDC",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "CDC",
+     "title": "CDC diabetes data",
+     "url": "https://www.cdc.gov/diabetes/php/data-research/index.html"
+    },
+    {
+     "org": "CDC",
+     "title": "CDC prediabetes",
+     "url": "https://www.cdc.gov/diabetes/prevention-type-2/prediabetes-prevent-type-2.html"
+    }
+   ]
+  },
+  {
+   "id": "F124",
+   "topic": "Blood sugar",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Fasting blood sugar: under 100 mg/dL is normal, 100-125 is prediabetes, and 126 or higher is diabetes. A1C: 5.7-6.4% is prediabetes, and 6.5% or higher is diabetes.",
+   "source": "CDC",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "CDC",
+     "title": "CDC diabetes testing",
+     "url": "https://www.cdc.gov/diabetes/diabetes-testing/index.html"
+    }
+   ]
+  },
+  {
+   "id": "F125",
+   "topic": "Blood sugar",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Eating too much sugar causes type 1 diabetes.\" Why: type 1 is an autoimmune condition; diet does not cause it.",
+   "source": "CDC",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "CDC",
+     "title": "CDC about type 1",
+     "url": "https://www.cdc.gov/diabetes/about/about-type-1-diabetes.html"
+    }
+   ]
+  },
+  {
+   "id": "F126",
+   "topic": "Blood sugar",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "In the Diabetes Prevention Program, losing 5-7% of body weight plus 150 minutes a week of activity cut the risk of type 2 diabetes by 58%.",
+   "source": "CDC",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "CDC",
+     "title": "CDC prediabetes / National DPP",
+     "url": "https://www.cdc.gov/diabetes/prevention-type-2/prediabetes-prevent-type-2.html"
+    }
+   ]
+  },
+  {
+   "id": "F127",
+   "topic": "Blood sugar",
+   "kind": "debated",
+   "status": "debated",
+   "changed": null,
+   "text": "\"Healthy people need a continuous glucose monitor\" or \"every glucose spike is harmful.\" Why: no official recommendation exists for people without diabetes, and the evidence is still emerging.",
+   "source": "Published research",
+   "checked": "R",
+   "sources": []
+  },
+  {
+   "id": "F128",
+   "topic": "Weight myths",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Metabolism slows steadily from your 20s.\" Why: a 2021 study of about 6,600 people (Science) found metabolism stays fairly stable from about age 20 to 60 and declines after that.",
+   "source": "NIH",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH",
+     "title": "NIH Research Matters",
+     "url": "https://www.nih.gov/news-events/nih-research-matters/how-metabolism-changes-across-lifespan"
+    }
+   ]
+  },
+  {
+   "id": "F129",
+   "topic": "Weight myths",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Detox teas and cleanses flush out toxins.\" Why: NCCIH finds no compelling evidence; your liver and kidneys do the detoxing. Some products have caused harm, and the FTC has taken action against detox-tea marketing.",
+   "source": "NIH (NCCIH)",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH (NCCIH)",
+     "title": "NCCIH detoxes and cleanses",
+     "url": "https://www.nccih.nih.gov/health/detoxes-and-cleanses-what-you-need-to-know"
+    }
+   ]
+  },
+  {
+   "id": "F130",
+   "topic": "Weight myths",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Sit-ups burn belly fat (spot reduction).\" Why: in a trial, 6 weeks of ab exercises did not reduce belly fat; fat loss happens across the whole body.",
+   "source": "Published research",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Published research",
+     "title": "PubMed search: Vispute 2011 abdominal exercise abdominal fat",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Vispute+effect+of+abdominal+exercise+on+abdominal+fat"
+    }
+   ]
+  },
+  {
+   "id": "F131",
+   "topic": "Weight myths",
+   "kind": "debated",
+   "status": "debated",
+   "changed": null,
+   "text": "\"Eating after 8 PM makes you gain weight.\" Why: total intake matters most, and research on meal timing is mixed. Do not use either \"fact\" or \"myth\" as the answer.",
+   "source": "Published research",
+   "checked": "R",
+   "sources": []
+  },
+  {
+   "id": "F132",
+   "topic": "Weight myths",
+   "kind": "debated",
+   "status": "debated",
+   "changed": null,
+   "text": "\"Intermittent fasting beats regular calorie cutting for weight loss.\" Why: trials mostly show similar results, and the topic is still under study.",
+   "source": "Published research",
+   "checked": "R",
+   "sources": []
+  },
+  {
+   "id": "F133",
+   "topic": "Weight myths",
+   "kind": "debated",
+   "status": "debated",
+   "changed": null,
+   "text": "\"Negative-calorie foods (celery) burn more calories than they contain.\" Why: it's widely called a myth, but I found no official-body source this session. See Gaps.",
+   "source": "Published research",
+   "checked": "R",
+   "sources": []
+  },
+  {
+   "id": "F134",
+   "topic": "Weight myths",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Average holiday weight gain is about 1 pound, not the 5-10 often claimed, though it tends not to come off afterward (NIH study, NEJM 2000).",
+   "source": "Published research",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Published research",
+     "title": "PubMed search: Yanovski 2000 holiday weight gain",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Yanovski+2000+prospective+study+of+holiday+weight+gain"
+    }
+   ]
+  },
+  {
+   "id": "F135",
+   "topic": "Food safety",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Keep the fridge at 40°F (4°C) or below and the freezer at 0°F (-18°C).",
+   "source": "USDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "USDA",
+     "title": "FoodSafety.gov cold storage",
+     "url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts"
+    }
+   ]
+  },
+  {
+   "id": "F136",
+   "topic": "Food safety",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The \"danger zone\" where bacteria grow fastest is 40-140°F.",
+   "source": "USDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "USDA",
+     "title": "USDA FSIS leftovers",
+     "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety"
+    }
+   ]
+  },
+  {
+   "id": "F137",
+   "topic": "Food safety",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The 2-hour rule: refrigerate perishables within 2 hours, or within 1 hour if it's above 90°F.",
+   "source": "USDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "USDA",
+     "title": "USDA FSIS leftovers",
+     "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety"
+    }
+   ]
+  },
+  {
+   "id": "F138",
+   "topic": "Food safety",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Eat refrigerated leftovers within 3-4 days.",
+   "source": "USDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "USDA",
+     "title": "USDA FSIS leftovers",
+     "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety"
+    }
+   ]
+  },
+  {
+   "id": "F139",
+   "topic": "Food safety",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Let hot food cool on the counter before refrigerating it.\" Why: USDA says hot food can go straight into the fridge; divide big batches into shallow containers.",
+   "source": "USDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "USDA",
+     "title": "USDA FSIS leftovers",
+     "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety"
+    }
+   ]
+  },
+  {
+   "id": "F140",
+   "topic": "Food safety",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Wash raw chicken before cooking it.\" Why: rinsing splashes germs around the sink and kitchen; cooking to 165°F kills them.",
+   "source": "CDC",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "CDC",
+     "title": "CDC chicken and food poisoning",
+     "url": "https://www.cdc.gov/food-safety/foods/chicken.html"
+    }
+   ]
+  },
+  {
+   "id": "F141",
+   "topic": "Food safety",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Safe minimum internal temperatures: poultry 165°F, ground beef 160°F, and whole cuts of beef, pork, or lamb 145°F with a 3-minute rest.",
+   "source": "USDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "USDA",
+     "title": "FoodSafety.gov temperatures",
+     "url": "https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures"
+    }
+   ]
+  },
+  {
+   "id": "F142",
+   "topic": "Food safety",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Thaw a turkey in the fridge, allowing about 24 hours per 4-5 pounds; never thaw it on the counter.",
+   "source": "USDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "USDA",
+     "title": "USDA FSIS Let's Talk Turkey",
+     "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/poultry/lets-talk-turkey-consumer-guide-safely-roasting"
+    }
+   ]
+  },
+  {
+   "id": "F143",
+   "topic": "Food safety",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"Freezing kills bacteria.\" Why: freezing only pauses them; they can become active again when the food thaws.",
+   "source": "USDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "USDA",
+     "title": "USDA FSIS freezing",
+     "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/freezing-and-food-safety"
+    }
+   ]
+  },
+  {
+   "id": "F144",
+   "topic": "Food safety",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"'Best by' dates mean the food is unsafe after that date.\" Why: except for infant formula, these dates are about quality, not safety.",
+   "source": "USDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "USDA",
+     "title": "USDA FSIS food product dating",
+     "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/food-product-dating"
+    }
+   ]
+  },
+  {
+   "id": "F145",
+   "topic": "Food safety",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Don't eat raw cookie dough. Raw flour and raw eggs can carry E. coli or Salmonella.",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA say no to raw dough",
+     "url": "https://www.fda.gov/consumers/consumer-updates/say-no-raw-dough"
+    }
+   ]
+  },
+  {
+   "id": "F146",
+   "topic": "Food safety",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "About 48 million Americans get sick from foodborne illness each year (CDC estimate).",
+   "source": "CDC",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "CDC",
+     "title": "CDC food safety facts",
+     "url": "https://www.cdc.gov/food-safety/data-research/facts-stats/index.html"
+    }
+   ]
+  },
+  {
+   "id": "F147",
+   "topic": "Food safety",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"The 5-second rule makes dropped food safe.\" Why: a Rutgers study found bacteria can transfer in under 1 second, and wet foods pick up more.",
+   "source": "Published research",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "Published research",
+     "title": "PubMed search: Miranda Schaffner 2016 five-second rule",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Miranda+Schaffner+2016+longer+contact+times+increase+cross-contamination"
+    }
+   ]
+  },
+  {
+   "id": "F148",
+   "topic": "Supplement regulation",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The FDA does not approve dietary supplements for safety or effectiveness before they are sold; manufacturers are responsible.",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA dietary supplements",
+     "url": "https://www.fda.gov/food/dietary-supplements"
+    }
+   ]
+  },
+  {
+   "id": "F149",
+   "topic": "Supplement regulation",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Supplements with structure/function claims (e.g., \"supports immunity\") must carry the disclaimer that \"this statement has not been evaluated by the Food and Drug Administration\" and that the product is not intended to diagnose, treat, cure, or prevent disease.",
+   "source": "FDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "FDA structure/function claims",
+     "url": "https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/structurefunction-claims"
+    }
+   ]
+  },
+  {
+   "id": "F150",
+   "topic": "Supplement regulation",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"'Clinically proven' on a supplement means the FDA verified it.\" Why: FDA has no official \"clinically proven\" status. The FTC requires competent, reliable scientific evidence for health claims, but no one pre-checks the label.",
+   "source": "FTC",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "FTC",
+     "title": "FTC Health Products Compliance Guidance",
+     "url": "https://www.ftc.gov/business-guidance/resources/health-products-compliance-guidance"
+    }
+   ]
+  },
+  {
+   "id": "F151",
+   "topic": "Supplement regulation",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "The USP Verified mark means an independent lab checked that the product has the listed ingredients in the stated amounts, is free of harmful levels of certain contaminants, and is made under good practices.",
+   "source": "USP",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "USP",
+     "title": "USP Verified Mark",
+     "url": "https://www.usp.org/verification-services/verified-mark"
+    }
+   ]
+  },
+  {
+   "id": "F152",
+   "topic": "Supplement regulation",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"A USP or NSF seal means the supplement works.\" Why: the seals test quality and purity, not whether the product is effective.",
+   "source": "USP",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "USP",
+     "title": "USP Verified Mark",
+     "url": "https://www.usp.org/verification-services/verified-mark"
+    }
+   ]
+  },
+  {
+   "id": "F153",
+   "topic": "Supplement regulation",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "NSF Certified for Sport also screens for substances banned in sport, which is why many pro leagues point athletes to it.",
+   "source": "NSF",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NSF",
+     "title": "NSF Certified for Sport",
+     "url": "https://www.nsfsport.com/"
+    }
+   ]
+  },
+  {
+   "id": "F154",
+   "topic": "Supplement regulation",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"'Natural' supplements are always safe.\" Why: herbal products can be harmful and can interact with medicines; St. John's wort, for example, weakens many drugs, including birth control.",
+   "source": "NIH (NCCIH)",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH (NCCIH)",
+     "title": "NCCIH using supplements wisely",
+     "url": "https://www.nccih.nih.gov/health/using-dietary-supplements-wisely"
+    }
+   ]
+  },
+  {
+   "id": "F155",
+   "topic": "Seasonal: winter vitamin D, flu season, holidays",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Your skin makes less vitamin D in winter, at higher latitudes, with darker skin, and with age, so food and fortified sources matter more.",
+   "source": "NIH Office of Dietary Supplements",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "NIH Office of Dietary Supplements",
+     "title": "NIH ODS vitamin D (health professional)",
+     "url": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/"
+    }
+   ]
+  },
+  {
+   "id": "F156",
+   "topic": "Seasonal: winter vitamin D, flu season, holidays",
+   "kind": "debated",
+   "status": "debated",
+   "changed": null,
+   "text": "\"Vitamin D supplements prevent colds and flu.\" Why: trial results are mixed, and the 2024 Endocrine Society guideline doesn't endorse high doses for healthy adults.",
+   "source": "Endocrine Society",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Endocrine Society",
+     "title": "Endocrine Society",
+     "url": "https://www.endocrine.org/clinical-practice-guidelines/vitamin-d-for-prevention-of-disease"
+    }
+   ]
+  },
+  {
+   "id": "F157",
+   "topic": "Seasonal: winter vitamin D, flu season, holidays",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "CDC recommends a yearly flu vaccine for everyone 6 months and older (with rare exceptions).",
+   "source": "CDC",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "CDC",
+     "title": "CDC flu vaccine key facts",
+     "url": "https://www.cdc.gov/flu/vaccines/keyfacts.html"
+    }
+   ]
+  },
+  {
+   "id": "F158",
+   "topic": "Seasonal: winter vitamin D, flu season, holidays",
+   "kind": "myth",
+   "status": "settled",
+   "changed": null,
+   "text": "\"The flu shot can give you the flu.\" Why: US flu shots contain inactivated virus or a single protein, which can't cause flu. Mild soreness or aches can happen.",
+   "source": "CDC",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "CDC",
+     "title": "CDC flu vaccine key facts",
+     "url": "https://www.cdc.gov/flu/vaccines/keyfacts.html"
+    }
+   ]
+  },
+  {
+   "id": "F159",
+   "topic": "Seasonal: winter vitamin D, flu season, holidays",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Wash your hands for at least 20 seconds, about two rounds of \"Happy Birthday.\"",
+   "source": "CDC",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "CDC",
+     "title": "CDC handwashing",
+     "url": "https://www.cdc.gov/clean-hands/about/index.html"
+    }
+   ]
+  },
+  {
+   "id": "F160",
+   "topic": "Seasonal: winter vitamin D, flu season, holidays",
+   "kind": "fact",
+   "status": "settled",
+   "changed": null,
+   "text": "Leftover turkey: refrigerate within 2 hours and eat within 3-4 days, or freeze it.",
+   "source": "USDA",
+   "checked": "R",
+   "sources": [
+    {
+     "org": "USDA",
+     "title": "USDA FSIS leftovers",
+     "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety"
+    }
+   ]
+  },
+  {
+   "id": "F161",
+   "topic": "Vitamins and minerals",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2023",
+   "text": "Vitamin B6 upper limit: Europe's food safety agency (EFSA, 2023) set 12 mg a day for adults, including pregnancy. The older US limit is 100 mg. Too much B6 over a long time can cause tingling or numbness in hands and feet.",
+   "source": "EFSA",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "EFSA",
+     "title": "EFSA Journal 2023: vitamin B6 upper level",
+     "url": "https://doi.org/10.2903/j.efsa.2023.8006"
+    }
+   ]
+  }
+ ]
+}
