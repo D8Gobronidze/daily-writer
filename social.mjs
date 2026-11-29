@@ -61,6 +61,13 @@ export const facebookMessage = (p) =>
 export const instagramCaption = (p) =>
   [...adLine(p), p.title, '', p.summary, '', ...teaser(p), isQuiz(p) ? `Take the quiz at ${shortUrl(p.url)} 🧠` : `Read the full post at ${shortUrl(p.url)} 🌿`, '', ...ask(p), hashtags(p)].join('\n');
 
+// A new post whose cover is not a real photo yet (Pixabay was down, say) waits up to a day for the next run's
+// photo search, so it never goes out without a picture; after that it is shared anyway (Facebook only).
+export const PHOTO_WAIT_HOURS = 24;
+export const isJpeg = (url) => /\.jpe?g(\?|$)/i.test(String(url ?? ''));
+export const photoPending = (p, now = new Date()) =>
+  !isJpeg(p.imageUrl) && !!p.publishedAt && now.getTime() - new Date(p.publishedAt).getTime() < PHOTO_WAIT_HOURS * 3600e3;
+
 // True when Facebook or Instagram published the post (an id, not "failed: …" or "skipped: …").
 export const wentOut = (result) => ['facebook', 'instagram'].some((k) => typeof result?.[k] === 'string' && !/^(failed|skipped)/.test(result[k]));
 
@@ -125,7 +132,7 @@ export async function sharePost(post, { token = process.env.META_PAGE_TOKEN, fet
   const ig = page.instagram_business_account?.id;
   if (only === 'facebook') out.instagram = 'skipped: Facebook only';
   else if (!ig) out.instagram = 'skipped: no Instagram professional account is linked to the Page';
-  else if (!post.imageUrl || !/\.jpe?g(\?|$)/i.test(post.imageUrl)) out.instagram = 'skipped: Instagram needs a JPEG photo';
+  else if (!isJpeg(post.imageUrl)) out.instagram = 'skipped: Instagram needs a JPEG photo';
   else {
     try {
       // Instagram sometimes fails to fetch a just-stored photo ("Only photo or video can be accepted"): try once more.
