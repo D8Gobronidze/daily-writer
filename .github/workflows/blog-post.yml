@@ -82,6 +82,7 @@ jobs:
           BLOG_AUTOMATION_TOKEN: ${{ secrets.BLOG_AUTOMATION_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           REDO_PHOTOS: ${{ inputs.redo_photos }}
           FORCE_POST: ${{ inputs.publish_now }}
           SHARE_SLUG: ${{ inputs.share_slug }}
