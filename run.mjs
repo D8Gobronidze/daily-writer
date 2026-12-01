@@ -13,7 +13,7 @@ import { EDU, MYTH, beliefProblem, isDue, plainWords, seasonFor, seasonNote, slu
 
 const MIN_PAPERS = 4;
 // A secret pasted with a stray space or line break must still work (Pixabay answered 400 to one).
-for (const k of ['SITE_URL', 'BLOG_AUTOMATION_TOKEN', 'GEMINI_API_KEY', 'PIXABAY_API_KEY', 'META_PAGE_TOKEN', 'META_PAGE_NAME']) {
+for (const k of ['SITE_URL', 'BLOG_AUTOMATION_TOKEN', 'GEMINI_API_KEY', 'PIXABAY_API_KEY', 'PEXELS_API_KEY', 'META_PAGE_TOKEN', 'META_PAGE_NAME']) {
   if (process.env[k] !== undefined) process.env[k] = process.env[k].trim();
 }
 const site = (process.env.SITE_URL ?? '').replace(/\/+$/, '');
@@ -225,17 +225,17 @@ async function attachPhoto(post, queries, used, replace = false) {
   const slug = post.slug;
   await siteFetch(`/api/automation/photos/${encodeURIComponent(slug)}`, {
     method: 'PUT',
-    body: JSON.stringify({ image: photo.image, source: photo.source, replace }),
+    body: JSON.stringify({ image: photo.image, source: photo.source, replace, ...(photo.credit ? { credit: photo.credit, creditUrl: photo.creditUrl } : {}) }),
   });
   used.push(photo.source);
   return photo.query;
 }
 
-// Gives every published post without a photo a real one (older posts, or a run where Pixabay was down).
+// Gives every published post without a photo a real one (older posts, or a run where the photo sites were down).
 // Never replaces a photo; a failure here never stops the day's post.
 // REDO_PHOTOS=1 (the workflow's "Redo photos" switch) also re-picks photos the automation chose.
 async function addMissingPhotos(system) {
-  if (!process.env.PIXABAY_API_KEY) return;
+  if (!process.env.PIXABAY_API_KEY && !process.env.PEXELS_API_KEY) return;
   const redo = process.env.REDO_PHOTOS === '1' || process.env.REDO_PHOTOS === 'true';
   try {
     const { posts, usedSources } = JSON.parse(await siteFetch(`/api/automation/photos${redo ? '?redo=1' : ''}`));
@@ -324,7 +324,7 @@ async function weeklyQuiz() {
         continue;
       }
       const body = quizPayload(quiz, posts.map((p) => p.slug));
-      if (process.env.PIXABAY_API_KEY) {
+      if (process.env.PIXABAY_API_KEY || process.env.PEXELS_API_KEY) {
         try {
           const photo = await findPhoto(quiz.photoQueries, { used: [...usedSources], choose: chooser({ slug: quiz.slug, title: quiz.title, summary: quiz.intro }) });
           if (photo) Object.assign(body, { image: photo.image, imageSource: photo.source });
@@ -431,7 +431,7 @@ async function main() {
       // Tell Bing (and so ChatGPT search / Copilot) about the new post and the updated blog list right away.
       console.log(`IndexNow: ${await pingIndexNow([result.url, `${site}/blog/`], { site })}`);
       // The photo comes second: a post without one still goes out (and gets one on a later run).
-      if (process.env.PIXABAY_API_KEY) {
+      if (process.env.PIXABAY_API_KEY || process.env.PEXELS_API_KEY) {
         try {
           const { usedSources } = JSON.parse(await siteFetch('/api/automation/photos'));
           const found = await attachPhoto(ready, photoQueries, usedSources);

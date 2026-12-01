@@ -94,3 +94,53 @@ test('with a chooser, it is shown candidates from all searches and its pick is d
   assert.equal(await findPhoto(['woman sleeping in bed'], { key: 'k', fetchFn, choose: async () => 9 }), null, 'out of range');
   assert.equal(await findPhoto(['nothing here'], { key: 'k', fetchFn, choose: async () => { throw new Error('not asked'); } }), null);
 });
+
+// Pexels: photos described by `alt` (no tags), credited to the photographer.
+const pex = (id, alt, over = {}) => ({
+  id, alt, width: 4000, height: 2600, photographer: `Photographer ${id}`, url: `https://www.pexels.com/photo/p-${id}/`,
+  src: { large2x: `https://images.pexels.com/photos/${id}/big.jpg`, medium: `https://images.pexels.com/photos/${id}/small.jpg` }, ...over,
+});
+const both = (hits, photos, calls = []) => async (url, init) => {
+  const u = String(url);
+  calls.push({ u, auth: init?.headers?.Authorization });
+  if (u.startsWith('https://pixabay.com/api/')) return new Response(JSON.stringify({ hits }));
+  if (u.startsWith('https://api.pexels.com/')) return photos === 'down' ? new Response('', { status: 500 }) : new Response(JSON.stringify({ photos }));
+  const m = u.match(/get\/(\d+)|photos\/(\d+)\/(big|small)/);
+  return new Response(m[1] ? `img-${m[1]}` : `pex-${m[2]}-${m[3]}`);
+};
+
+test('Pexels joins the search: a better-described Pexels photo wins and brings its credit', async () => {
+  const calls = [];
+  const got = await findPhoto('woman stretching morning sunlight', {
+    key: 'k', pexelsKey: 'pk',
+    fetchFn: both([hit(1, 'woman, park')], [pex(7, 'Woman stretching in the morning sunlight by a window')], calls),
+  });
+  assert.equal(got.source, 'pexels:7');
+  assert.equal(got.credit, 'Photographer 7 / Pexels');
+  assert.equal(got.creditUrl, 'https://www.pexels.com/photo/p-7/');
+  assert.equal(bytes(got), 'pex-7-big');
+  const search = calls.find((c) => c.u.startsWith('https://api.pexels.com/'));
+  assert.match(search.u, /query=woman\+stretching.*orientation=landscape/);
+  assert.equal(search.auth, 'pk');
+});
+
+test('Pexels photos follow the same rules; a Pexels outage still leaves Pixabay', async () => {
+  const photos = [pex(1, 'Healthy food on a chalkboard sign'), pex(2, 'Healthy food', { width: 1000, height: 1500 }), pex(3, 'Healthy food bowl'), pex(4, 'Healthy food plate')];
+  const got = await findPhoto('healthy food', { key: '', pexelsKey: 'pk', fetchFn: both([], photos), used: ['pexels:3'] });
+  assert.equal(got.source, 'pexels:4');
+  const fallback = await findPhoto('healthy food', { key: 'k', pexelsKey: 'pk', fetchFn: both([hit(5, 'healthy food, salad')], 'down') });
+  assert.equal(fallback.source, 'pixabay:5');
+  assert.equal(fallback.credit, undefined);
+});
+
+test('the chooser sees both sources taking turns', async () => {
+  let shown;
+  const got = await findPhoto(['sleep'], {
+    key: 'k', pexelsKey: 'pk',
+    fetchFn: both([hit(1, 'sleep, woman', { webformatURL: 'https://pixabay.com/get/1.jpg?640' }), hit(2, 'sleep, bed', { webformatURL: 'https://pixabay.com/get/2.jpg?640' })], [pex(8, 'Man asleep, good sleep')]),
+    choose: async (images) => { shown = images.map((i) => Buffer.from(i.data, 'base64').toString()); return 2; },
+  });
+  assert.deepEqual(shown, ['img-1', 'pex-8-small', 'img-2']);
+  assert.equal(got.source, 'pexels:8');
+  assert.equal(got.credit, 'Photographer 8 / Pexels');
+});
