@@ -17,3 +17,20 @@ Secrets (Settings → Secrets and variables → Actions): `SITE_URL`, `BLOG_AUTO
 npm ci
 npm test
 ```
+
+## Scheduled reels (short videos)
+
+`.github/workflows/reels.yml` runs every hour and runs `reels.mjs`. That script posts the videos listed in the site's schedule, `SITE_URL/social/reels/reels.json`, to the Facebook Page (as a Reel) and to Instagram (as a Reel, also shared to the feed), each at its `postAt` time. It uses the same `META_PAGE_TOKEN` as the blog posts.
+
+The schedule and the MP4 files are stored and deployed with the site, not in this repo. Each entry looks like this:
+
+```json
+{"reels": [{"slug": "magnesium-sleep", "video": "magnesium-sleep.mp4", "postAt": "2026-12-04T19:00:00-05:00",
+            "facebook": "caption with the link", "instagram": "caption, link in bio"}]}
+```
+
+- `reels-posted.json` records what has gone out (slug → Meta ids). The workflow commits it, so nothing is posted twice.
+- A network that fails is tried again every hour for up to 3 days, and every failure emails.
+- A reel more than 3 days late is skipped, so after an outage the Page is never flooded.
+- Leave `facebook` or `instagram` empty to post to only one network.
+- Run it by hand with Actions → **Reels (scheduled videos)** → **Run workflow**.

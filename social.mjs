@@ -4,7 +4,7 @@
 // Instagram needs a public JPEG, so posts without a photo go to Facebook only.
 const GRAPH = 'https://graph.facebook.com/v26.0';
 
-async function graph(path, { token, fetchFn, method = 'GET', params = {} }) {
+export async function graph(path, { token, fetchFn, method = 'GET', params = {} }) {
   const url = new URL(`${GRAPH}${path}`);
   const body = new URLSearchParams({ ...params, access_token: token });
   const res = method === 'GET' || method === 'DELETE'
