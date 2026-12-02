@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildQuery, findPapers, mythNotes, notesFrom, researchBeliefs, toPaper } from './sources.mjs';
+import { aboutPeople, buildQuery, findPapers, mythNotes, notesFrom, researchBeliefs, toPaper } from './sources.mjs';
 
 const result = (pmid, over = {}) => ({
   pmid: String(pmid),
@@ -32,6 +32,20 @@ test('a result becomes a PubMed source with clean text', () => {
     abstract: 'Background Adults took magnesium.',
   });
   assert.equal(toPaper(result(1, { abstractText: '' })), null);
+});
+
+test('animal, farm and lab studies are not sources for a post written for people', () => {
+  for (const title of [
+    'Effects of heat stress on water intake in Holstein dairy cows',
+    'Protein expression control by targeted elimination of ovomucoid in chicken eggs',
+    'Dietary fiber derived short-chain fatty acids in animal bone health',
+    'Chlorophyllin against SARS-CoV-2 in vitro',
+    'Zinc supplementation in mice',
+  ]) assert.equal(aboutPeople(title), false, title);
+  for (const title of ['Egg consumption and cardiovascular risk in adults', 'Magnesium and sleep quality in older people', 'Hydration and cognition: a systematic review']) {
+    assert.equal(aboutPeople(title), true, title);
+  }
+  assert.equal(toPaper(result(7, { title: 'Water intake of lactating cows' })), null);
 });
 
 test('papers from several searches are merged without duplicates', async () => {
