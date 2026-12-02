@@ -41,9 +41,9 @@ export function buildQuery({ main, about = [] }, now = new Date(), years = 5) {
 
 const clean = (html) => String(html ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
-// Animal, farm and lab studies: they answer a different reader's question (posts once cited studies on dairy
-// cows' water intake and on chicken-egg protein engineering). The posts are for people, so only people count.
-const NOT_PEOPLE = /\b(?:cows?|cattle|calves|heifers|dairy herds?|broilers?|chickens?|hens|poultry|pigs?|piglets|swine|sows|sheep|lambs|goats?|horses?|equine|dogs?|canine|cats?|feline|mice|mouse|murine|rats?|rodents?|zebrafish|livestock|ruminants?|aquaculture|veterinary|animals?|in vitro|cell lines?|cultured cells)\b/i;
+// Animal, farm and lab studies: they answer a different reader's question (a post once cited a study on dairy
+// cows' water intake). The posts are for people, so only people count. Studies of chicken eggs as food stay.
+const NOT_PEOPLE = /\b(?:cows?|cattle|calves|heifers|dairy herds?|broilers?|poultry|pigs?|piglets|swine|sows|sheep|lambs|goats?|horses?|equine|dogs?|canine|cats?|feline|mice|mouse|murine|rats?|rodents?|zebrafish|livestock|ruminants?|aquaculture|veterinary|animals?|in vitro|cell lines?|cultured cells)\b/i;
 export const aboutPeople = (title) => !NOT_PEOPLE.test(String(title ?? ''));
 
 // A Europe PMC result as a source the writer may cite.

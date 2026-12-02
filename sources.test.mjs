@@ -37,12 +37,12 @@ test('a result becomes a PubMed source with clean text', () => {
 test('animal, farm and lab studies are not sources for a post written for people', () => {
   for (const title of [
     'Effects of heat stress on water intake in Holstein dairy cows',
-    'Protein expression control by targeted elimination of ovomucoid in chicken eggs',
+    'Feed efficiency in broiler poultry',
     'Dietary fiber derived short-chain fatty acids in animal bone health',
     'Chlorophyllin against SARS-CoV-2 in vitro',
     'Zinc supplementation in mice',
   ]) assert.equal(aboutPeople(title), false, title);
-  for (const title of ['Egg consumption and cardiovascular risk in adults', 'Magnesium and sleep quality in older people', 'Hydration and cognition: a systematic review']) {
+  for (const title of ['Egg consumption and cardiovascular risk in adults', 'Ovomucoid structure in chicken eggs and protein digestion', 'Magnesium and sleep quality in older people', 'Hydration and cognition: a systematic review']) {
     assert.equal(aboutPeople(title), true, title);
   }
   assert.equal(toPaper(result(7, { title: 'Water intake of lactating cows' })), null);
