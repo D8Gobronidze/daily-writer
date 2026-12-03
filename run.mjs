@@ -3,8 +3,8 @@
 // Free: Gemini (free tier) picks a topic and writes; Europe PMC (free) supplies the studies.
 // Env: SITE_URL, BLOG_AUTOMATION_TOKEN, GEMINI_API_KEY.
 import { readFile } from 'node:fs/promises';
-import { LIGHT_MODELS, askJson } from './gemini.mjs';
-import { findPapers, mythNotes, notesFrom, researchBeliefs } from './sources.mjs';
+import { LIGHT_MODELS, askJson, geminiWasBusy, resetGeminiBusy } from './gemini.mjs';
+import { findNews, findPapers, mythNotes, newsList, notesFrom, researchBeliefs } from './sources.mjs';
 import { findPhoto } from './photos.mjs';
 import { PHOTO_WAIT_HOURS, checkToken, commentOn, deletePosts, headingsOf, photoPending, sharePost, wentOut } from './social.mjs';
 import { pingIndexNow } from './indexnow.mjs';
@@ -12,6 +12,10 @@ import { QUIZ_SCHEMA, QUIZ_SYSTEM, builtInTopics, isQuizDue, quizPayload, quizPr
 import { EDU, MYTH, beliefProblem, isDue, plainWords, seasonFor, seasonNote, slugsFromLlms, styleFor, validatePost, MIN_WORDS, MAX_WORDS } from './validate.mjs';
 
 const MIN_PAPERS = 4;
+const DAY_MS = 24 * 60 * 60 * 1000;
+// A post this many days late is a real problem: a busy Gemini no longer hides it, the run fails and emails.
+const OVERDUE_DAYS = 5;
+let overdue = true; // until the site says when the last post went out
 // A secret pasted with a stray space or line break must still work (Pixabay answered 400 to one).
 for (const k of ['SITE_URL', 'BLOG_AUTOMATION_TOKEN', 'GEMINI_API_KEY', 'PIXABAY_API_KEY', 'PEXELS_API_KEY', 'META_PAGE_TOKEN', 'META_PAGE_NAME']) {
   if (process.env[k] !== undefined) process.env[k] = process.env[k].trim();
@@ -32,8 +36,9 @@ async function siteFetch(path, init = {}) {
 const PLAN_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['topic', 'why', 'searches'],
+  required: ['topic', 'why', 'searches', 'newsPick'],
   properties: {
+    newsPick: { type: 'integer', description: 'The number of the new study from the news list the post is built around, or 0 if none fits.' },
     topic: { type: 'string', description: 'The post idea in one line.' },
     why: { type: 'string', description: 'Why it helps shoppers now.' },
     searches: {
@@ -146,14 +151,20 @@ const STYLE = {
 
 // Picks a topic and the study searches for it.
 // `theme`: rewriting an existing post, so keep its theme instead of picking a new one.
-const plan = (system, context, style, feedback, theme = null) =>
+// `news`: the newest studies (findNews); the planner looks at them first and builds the post on the best one.
+const plan = (system, context, style, feedback, theme = null, news = []) =>
   askJson({
     system,
     schema: PLAN_SCHEMA,
     models: LIGHT_MODELS,
     prompt: `${context}
 
-${theme ? `You are REWRITING the existing post "${theme}". Keep its theme and describe the topic as: ${STYLE[style].topic.replace(/,? ?and not a theme the blog already covered/, '')}. It` : `Pick ONE topic for the next post: ${STYLE[style].topic}. The blog must not cover it yet, and it`} must have recent human research (reviews, meta-analyses or clinical trials). Then give 1 to 3 study searches that will find that research: "main" is ${STYLE[style].main}; "about" the outcome words.${feedback ? `\n\nYour previous idea did not work: ${feedback} Pick a different, better-researched topic.` : ''}`,
+${theme ? `You are REWRITING the existing post "${theme}". Keep its theme and describe the topic as: ${STYLE[style].topic.replace(/,? ?and not a theme the blog already covered/, '')}. It` : `Pick ONE topic for the next post: ${STYLE[style].topic}. The blog must not cover it yet, and it`} must have recent human research (reviews, meta-analyses or clinical trials). Then give 1 to 3 study searches that will find that research: "main" is ${STYLE[style].main}; "about" the outcome words.${news.length ? `
+
+Research news first. These are the newest strong studies (published in the last 3 months, newest first):
+${newsList(news)}
+
+Build the post around ONE of them when it answers an everyday question shoppers have (healthy adults, something they can buy or eat; not athletes in special conditions, not people with a disease) and the blog has not covered it: set newsPick to its number and make the topic about what it found. Prefer big reviews and meta-analyses over small trials. If none fits, set newsPick to 0 and pick a topic as usual.` : '\n\nSet newsPick to 0.'}${feedback ? `\n\nYour previous idea did not work: ${feedback} Pick a different, better-researched topic.` : ''}`,
   });
 
 // Myth posts: pick the popular beliefs first, each with the study search that checks it.
@@ -406,6 +417,7 @@ async function main() {
     return;
   }
 
+  overdue = !runs.length || Date.now() - Math.max(...runs.map((r) => Date.parse(r.createdAt))) >= OVERDUE_DAYS * DAY_MS;
   // FORCE_POST (the workflow's "Publish now" switch) writes a post even before the 3 days are up.
   const force = process.env.FORCE_POST === '1' || process.env.FORCE_POST === 'true';
   if (!force && !isDue(runs, new Date())) {
@@ -496,12 +508,29 @@ async function researchAndWrite({ system, context, style, existing, publish, the
     }
   }
   if (style === 'myth' && !notes) throw new Error('No myth theme with studies for 3 beliefs was found; nothing was published.');
+  // Standard posts look at the newest research first (a free Europe PMC search; if it fails the post still goes out).
+  let news = [];
+  if (style === 'standard' && !theme) {
+    try {
+      news = await findNews();
+      console.log(`News scan: ${news.length} new studies from the last 3 months.`);
+    } catch (err) {
+      console.log(`News scan skipped: ${err instanceof Error ? err.message : err}`);
+    }
+  }
   for (let attempt = 1; style !== 'myth' && attempt <= 3 && papers.length < MIN_PAPERS; attempt++) {
-    const idea = await plan(system, context, style, feedback, theme);
-    console.log(`Idea ${attempt}: ${idea.topic}`);
+    const idea = await plan(system, context, style, feedback, theme, news);
+    const lead = news[idea.newsPick - 1];
+    console.log(`Idea ${attempt}: ${idea.topic}${lead ? ` (news: ${lead.title}, ${lead.published})` : ''}`);
     papers = await findPapers(idea.searches);
+    // The new study the post is built on always comes first in the notes.
+    if (lead) papers = [lead, ...papers.filter((p) => p.url !== lead.url)];
     console.log(`Found ${papers.length} studies.`);
-    topic = idea.topic;
+    topic = lead
+      ? `${idea.topic}. This is a news post: open with the new study [1] (${lead.kind}, published ${lead.published}) and what it found, then use the other studies to show how it fits with earlier research.`
+      : idea.topic;
+    // A news pick that didn't lead to enough studies isn't offered again.
+    if (lead && papers.length < MIN_PAPERS) news = news.filter((n) => n !== lead);
     if (papers.length < MIN_PAPERS) feedback = `only ${papers.length} recent studies were found for "${idea.topic}".`;
   }
   if (style !== 'myth' && papers.length < MIN_PAPERS) throw new Error('No topic with enough recent research was found; nothing was published.');
@@ -509,6 +538,7 @@ async function researchAndWrite({ system, context, style, existing, publish, the
   const allowed = papers.map((p) => p.url);
 
   feedback = firstFeedback;
+  resetGeminiBusy(); // only the writing counts: a backup model wrote a weaker post
   // Myth posts get 5 tries: short sentences AND enough words is the hardest mix for the writer.
   const tries = style === 'myth' ? 5 : 3;
   for (let attempt = 1; attempt <= tries; attempt++) {
@@ -541,15 +571,17 @@ async function researchAndWrite({ system, context, style, existing, publish, the
     console.log(`Rejected: ${errors.join('; ')}`);
     feedback = errors;
   }
-  throw new Error(`The post failed validation ${tries} times; nothing was published.`);
+  // Written by a backup model because Gemini was busy: the main model will likely do better on the next try.
+  throw Object.assign(new Error(`The post failed validation ${tries} times; nothing was published.`), { busy: geminiWasBusy() });
 }
 
 main().catch((err) => {
   const message = err instanceof Error ? err.message : String(err);
-  // Busy free services (Gemini or Europe PMC) on an earlier scheduled try of the day: stop quietly and let the
-  // next try write the post (nothing was published, so it is still due). Only the last try fails the run (and emails).
-  if (err?.busy && process.env.LATER_TRY === 'true') {
-    console.log(`::warning::The free services are busy (${message}). Nothing was published; the next try today will write the post.`);
+  // Busy free services (Gemini or Europe PMC) on a scheduled try: stop quietly and let a later try write the post
+  // (nothing was published, so it is still due). The last try of the day emails only once the post is
+  // OVERDUE_DAYS late, so a busy Gemini never sends mail but a stuck blog still does.
+  if (err?.busy && process.env.SCHEDULED === 'true' && (process.env.LATER_TRY === 'true' || !overdue)) {
+    console.log(`::warning::Gemini or Europe PMC is busy (${message}). Nothing was published; a later try will write the post.`);
     return;
   }
   console.error(message);

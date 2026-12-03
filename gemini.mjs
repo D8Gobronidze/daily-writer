@@ -11,6 +11,11 @@ const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 const WAITS = [20_000, 60_000, 120_000]; // the free tier answers 429 when busy: wait and try again
 // Models out of free requests for today (429 "per day"): later calls in this run skip them.
 const spentToday = new Set();
+// Set once a busy or used-up model made this run switch to a backup model. The backups write weaker posts,
+// so a post that then fails the checks counts as "Gemini was busy", not as a real problem (run.mjs).
+let switched = false;
+export const geminiWasBusy = () => switched;
+export const resetGeminiBusy = () => { switched = false; };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -83,6 +88,7 @@ export async function askJson({ spent = spentToday, ...opts }) {
     } catch (err) {
       if (err.daily) spent.add(model);
       if (!(err.status === 503 || err.status === 500 || err.daily) || last) throw err;
+      switched = true;
       console.log(`${model} is ${err.daily ? 'out of free requests for today' : 'overloaded'}; trying ${models[i + 1]}.`);
     }
   }

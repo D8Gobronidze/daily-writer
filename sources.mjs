@@ -107,3 +107,37 @@ export function mythNotes(kept) {
       .join('\n')}`)
     .join('\n\n');
 }
+
+// The news scan: the newest strong human studies (meta-analyses, systematic reviews, trials) on what shoppers
+// buy, published in the last `days` days, newest first. The writer reads these headlines BEFORE it picks a
+// topic, so a post can lead with fresh research instead of an old, much-covered question.
+export const NEWS_WORDS = ['supplementation', 'supplement', 'vitamin', 'magnesium', 'zinc', 'iron', 'omega-3', 'fish oil',
+  'probiotic', 'creatine', 'protein', 'collagen', 'fiber', 'melatonin', 'ashwagandha', 'curcumin', 'caffeine', 'electrolyte'];
+const NEWS_TYPES = ['meta-analysis', 'systematic-review', 'randomized controlled trial'];
+const isoDay = (d) => d.toISOString().slice(0, 10);
+
+export function buildNewsQuery(now = new Date(), days = 90) {
+  const from = new Date(now.getTime() - days * 86_400_000);
+  return `(${NEWS_WORDS.map((w) => `TITLE:${quote(w)}`).join(' OR ')}) AND FIRST_PDATE:[${isoDay(from)} TO ${isoDay(now)}]`
+    + ` AND HAS_ABSTRACT:y AND LANG:eng AND SRC:MED AND (${NEWS_TYPES.map((t) => `PUB_TYPE:${quote(t)}`).join(' OR ')})`;
+}
+
+// Studies of patients in hospital, on dialysis, with cancer and so on answer a question shoppers don't have.
+const CLINIC = /\b(?:patients?|inpatients?|hospitali[sz]ed|intensive care|ICU|dialysis|haemodialysis|hemodialysis|surgery|surgical|transplant|cancer|tumou?r|chemotherapy|sepsis|preterm|neonates?|infants?|polymorphism|genotype|children|paediatric|pediatric|adolescents?|epileptic|fuel cells?|wastewater|soil|crops?|plants? growth)\b/i;
+
+export async function findNews({ fetchFn = fetch, now = new Date(), days = 90, limit = 15, waits = WAITS } = {}) {
+  const url = new URL(ENDPOINT);
+  url.search = new URLSearchParams({ query: buildNewsQuery(now, days), format: 'json', resultType: 'core', pageSize: '60', sort: 'P_PDATE_D desc' }).toString();
+  const data = await getJson(url, fetchFn, waits);
+  const news = [];
+  for (const r of data.resultList?.result ?? []) {
+    const p = toPaper(r);
+    if (!p || CLINIC.test(p.title)) continue;
+    news.push({ ...p, published: r.firstPublicationDate ?? '' });
+    if (news.length >= limit) break;
+  }
+  return news;
+}
+
+// The headlines as a numbered list for the topic planner.
+export const newsList = (news) => news.map((p, i) => `${i + 1}. ${p.title} (${p.kind}, ${p.journal}, ${p.published})`).join('\n');
