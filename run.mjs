@@ -523,6 +523,12 @@ async function researchAndWrite({ system, context, style, existing, publish, the
     const lead = news[idea.newsPick - 1];
     console.log(`Idea ${attempt}: ${idea.topic}${lead ? ` (news: ${lead.title}, ${lead.published})` : ''}`);
     papers = await findPapers(idea.searches);
+    // A news post needs earlier research around the new study: if the usual search is thin, look wider
+    // (10 years back, and on the main subject alone).
+    if (lead && papers.length < MIN_PAPERS - 1) {
+      const wider = await findPapers([...idea.searches, ...idea.searches.map((x) => ({ main: x.main, about: [] }))], { years: 10 });
+      papers = [...new Map([...papers, ...wider].map((p) => [p.url, p])).values()];
+    }
     // The new study the post is built on always comes first in the notes.
     if (lead) papers = [lead, ...papers.filter((p) => p.url !== lead.url)];
     console.log(`Found ${papers.length} studies.`);
