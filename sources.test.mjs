@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aboutPeople, buildQuery, findPapers, mythNotes, notesFrom, researchBeliefs, toPaper } from './sources.mjs';
+import { aboutPeople, buildNewsQuery, buildQuery, findNews, findPapers, newsList, mythNotes, notesFrom, researchBeliefs, toPaper } from './sources.mjs';
 
 const result = (pmid, over = {}) => ({
   pmid: String(pmid),
@@ -111,4 +111,28 @@ test('a busy Europe PMC is retried', async () => {
 test('a Europe PMC outage is marked busy; a bad request is not', async () => {
   await assert.rejects(findPapers([{ main: 'a', about: [] }], { waits: [], fetchFn: async () => new Response('x', { status: 502 }) }), (e) => e.busy === true);
   await assert.rejects(findPapers([{ main: 'a', about: [] }], { waits: [], fetchFn: async () => new Response('x', { status: 400 }) }), (e) => e.busy === false);
+});
+
+test('the news scan looks at the last 3 months of strong human studies, newest first', async () => {
+  const q = buildNewsQuery(new Date('2026-12-03T12:00:00Z'));
+  assert.match(q, /FIRST_PDATE:\[2026-09-04 TO 2026-12-03\]/);
+  assert.match(q, /TITLE:"magnesium"/);
+  assert.match(q, /PUB_TYPE:"meta-analysis"/);
+  let asked;
+  const news = await findNews({
+    now: new Date('2026-12-03'),
+    fetchFn: async (url) => {
+      asked = String(url);
+      return Response.json({ resultList: { result: [
+        result(1, { title: 'Magnesium and sleep in adults: a meta-analysis', firstPublicationDate: '2026-11-20' }),
+        result(2, { title: 'Vitamin D in hospitalised patients with sepsis' }),
+        result(3, { title: 'Iron for children with anaemia' }),
+        result(4, { title: 'Zinc in weaned piglets' }),
+      ] } });
+    },
+  });
+  assert.match(asked, /sort=P_PDATE_D\+desc/);
+  assert.deepEqual(news.map((p) => p.url.match(/\d+/)[0]), ['1']);
+  assert.equal(news[0].published, '2026-11-20');
+  assert.match(newsList(news), /^1\. Magnesium and sleep in adults: a meta-analysis \(systematic review, Nutrients, 2026-11-20\)$/);
 });

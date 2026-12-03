@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LIGHT_MODELS, askJson, candidateText, interactionText } from './gemini.mjs';
+import { LIGHT_MODELS, askJson, candidateText, geminiWasBusy, interactionText, resetGeminiBusy } from './gemini.mjs';
 
 const reply = (body, status = 200) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status });
 const interaction = (text) => ({ status: 'completed', steps: [{ type: 'thought' }, { type: 'model_output', content: [{ type: 'text', text }] }] });
@@ -140,4 +140,15 @@ test('small jobs can start on a lighter model, keeping the main one for writing'
   await askJson({ ...args(async (url, init) => { seen.push(JSON.parse(init.body).model); return reply(interaction('{"ok":1}')); }), models: LIGHT_MODELS, spent: new Set() });
   assert.deepEqual(seen, ['gemini-3.6-flash']);
   assert.equal(LIGHT_MODELS.at(-1), 'gemini-3.8-flash');
+});
+
+test('a switch to a backup model is remembered, so a weak post counts as "Gemini was busy"', async () => {
+  resetGeminiBusy();
+  await askJson({ system: 's', prompt: 'p', schema: {}, key: 'k', waits: [], spent: new Set(), fetchFn: async () => reply(interaction('{"ok":1}')) });
+  assert.equal(geminiWasBusy(), false);
+  let n = 0;
+  await askJson({ system: 's', prompt: 'p', schema: {}, key: 'k', waits: [], spent: new Set(), fetchFn: async () => (n++ === 0 ? reply('busy', 503) : reply(interaction('{"ok":1}'))) });
+  assert.equal(geminiWasBusy(), true);
+  resetGeminiBusy();
+  assert.equal(geminiWasBusy(), false);
 });

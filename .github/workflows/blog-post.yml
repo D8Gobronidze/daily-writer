@@ -2,8 +2,9 @@ name: Blog post (AI)
 
 # Checks four times a day (6:17 AM, 9:17 AM, 12:17 PM, 3:17 PM US Eastern in winter, an hour later in summer) and writes a new researched post when the last automated one is 3+ days old
 # (see run.mjs). Free: Gemini free tier + Europe PMC studies. Once the post is out, later tries
-# that day only check and stop (~15s). When the free services are busy, an earlier try stops quietly
-# and the next one writes the post; only the last try of the day fails (and emails).
+# that day only check and stop (~15s). Standard posts first scan the newest studies (last 3 months) and
+# build on the best one. When Gemini or Europe PMC is busy, a try stops quietly and a later one writes
+# the post; a run only fails (and emails) for a real problem or once the post is 5+ days late.
 on:
   workflow_dispatch:
     inputs:
@@ -96,6 +97,7 @@ jobs:
           CHECK_FACEBOOK: ${{ inputs.check_facebook }}
           # Every scheduled try but the last one of the day may leave the post to the next try.
           LATER_TRY: ${{ github.event_name == 'schedule' && github.event.schedule != '17 20 * * *' }}
+          SCHEDULED: ${{ github.event_name == 'schedule' }}
         run: node run.mjs
 
       - name: Keep the schedule on
