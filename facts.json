@@ -1,6 +1,6 @@
 {
  "about": "Health IQ fact bank: every weekly test question is built from one of these facts. Built from the nutrition knowledge-base research of 2026-11-28. status: settled = safe as a quiz answer; official-only = quiz only \"what the official text says\" (word it \"According to ...\"); debated = never use as an answer. checked: V = confirmed against the source on 2026-11-28, R = long-standing official figure (open the link once before relying on it). changed: the year the rule changed, if recent.",
- "updated": "2026-11-29",
+ "updated": "2026-12-08",
  "limits": {
   "vitaminB6UpperMg": 12
  },
@@ -2819,6 +2819,215 @@
      "org": "EFSA",
      "title": "EFSA Journal 2023: vitamin B6 upper level",
      "url": "https://doi.org/10.2903/j.efsa.2023.8006"
+    }
+   ]
+  },
+  {
+   "id": "F162",
+   "topic": "Alcohol",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2025",
+   "text": "A 2025 review of 16 studies with more than 150,000 people linked one month without alcohol to better sleep, mood, blood pressure and liver tests. People who only cut back also saw some benefits. Number: 16 studies, 150,000+ people.",
+   "source": "Brown University",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Brown University School of Public Health",
+     "title": "Review of Dry January studies (2025)",
+     "url": "https://sph.brown.edu/news/2025-12-03/dry-january"
+    }
+   ]
+  },
+  {
+   "id": "F163",
+   "topic": "Alcohol",
+   "kind": "myth",
+   "status": "settled",
+   "changed": "2026",
+   "text": "Myth: a nightcap helps you sleep. Alcohol can help you fall asleep faster, but it shortens total sleep and breaks it up.",
+   "source": "Brown University",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Brown University",
+     "title": "One month without alcohol (2026)",
+     "url": "https://brown.edu/news/2026-01-12/dry-january"
+    }
+   ]
+  },
+  {
+   "id": "F164",
+   "topic": "Seasonal: winter vitamin D, flu season, holidays",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "1988",
+   "text": "In Boston (42°N), winter sunlight makes no vitamin D in the skin from November through February; in Edmonton, Canada (about 52°N), the gap runs from October through March. Number: November-February at 42°N.",
+   "source": "CMAJ",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "CMAJ",
+     "title": "Vitamin D and the sun at northern latitudes",
+     "url": "https://www.cmaj.ca/content/166/12/1517"
+    }
+   ]
+  },
+  {
+   "id": "F165",
+   "topic": "Seasonal: winter vitamin D, flu season, holidays",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2020",
+   "text": "Blood vitamin D levels follow the seasons: they tend to peak around September and are lowest around March.",
+   "source": "Linus Pauling Institute",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "Linus Pauling Institute",
+     "title": "Can you rely on sunlight to get enough vitamin D this winter?",
+     "url": "https://blogs.oregonstate.edu/linuspaulinginstitute/?p=1263"
+    }
+   ]
+  },
+  {
+   "id": "F166",
+   "topic": "Heart health",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2025",
+   "text": "The 2025 AHA/ACC high blood pressure guideline keeps the treatment target under 130/80 mm Hg. Stage 1 high blood pressure is 130-139 over 80-89. Number: under 130/80.",
+   "source": "AHA/ACC",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "American College of Cardiology",
+     "title": "New high blood pressure guideline (Aug 2025)",
+     "url": "https://www.acc.org/About-ACC/Press-Releases/2025/08/13/20/03/New-high-blood-pressure-guideline-emphasizes-prevention-early-treatment-to-reduce-cvd-risk"
+    }
+   ]
+  },
+  {
+   "id": "F167",
+   "topic": "Heart health",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2025",
+   "text": "The 2025 blood pressure guideline recommends treating high blood pressure early, aiming for a top number under 130, partly to help prevent memory problems and dementia later.",
+   "source": "AHA/ACC",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "American Heart Association",
+     "title": "New high blood pressure guideline emphasizes prevention",
+     "url": "https://newsroom.heart.org/news/new-high-blood-pressure-guideline-emphasizes-prevention-early-treatment-to-reduce-cvd-risk?print=1"
+    }
+   ]
+  },
+  {
+   "id": "F168",
+   "topic": "Health screening",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2021",
+   "text": "The US Preventive Services Task Force says adults should start colorectal (colon) cancer screening at age 45. It lowered the age from 50 in 2021. Number: 45.",
+   "source": "USPSTF",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "USPSTF",
+     "title": "Colorectal cancer screening recommendation",
+     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/colorectal-cancer-screening"
+    }
+   ]
+  },
+  {
+   "id": "F169",
+   "topic": "Sleep and nutrition",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2023",
+   "text": "Changing the clocks for daylight saving time upsets sleep for about 5-7 days. The American Academy of Sleep Medicine advises at least 7 hours of sleep the nights before and after, and supports one fixed year-round time. Number: 5-7 days.",
+   "source": "AASM",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "American Academy of Sleep Medicine",
+     "title": "Daylight saving time health advisory",
+     "url": "https://aasm.org/advocacy/position-statements/daylight-saving-time-health-advisory/"
+    }
+   ]
+  },
+  {
+   "id": "F170",
+   "topic": "Vitamins and minerals",
+   "kind": "myth",
+   "status": "settled",
+   "changed": "2025",
+   "text": "Myth: biotin makes hair grow. Reviews find no good evidence that biotin helps hair in people who are not low in it; the people who responded in published reports had an underlying condition.",
+   "source": "Systematic reviews",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "PubMed",
+     "title": "A Review of the Use of Biotin for Hair Loss (2017)",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/28879195/"
+    },
+    {
+     "org": "PubMed",
+     "title": "Biotin for Hair Loss: Teasing Out the Evidence (2024)",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/39148962/"
+    }
+   ]
+  },
+  {
+   "id": "F171",
+   "topic": "Supplement regulation",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2019",
+   "text": "High-dose biotin supplements can make some lab tests wrong, including thyroid, hormone and heart (troponin) tests, giving falsely high or low results. The FDA says to tell your doctor if you take biotin.",
+   "source": "FDA",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "FDA",
+     "title": "Biotin interference with troponin lab tests",
+     "url": "https://www.fda.gov/medical-devices/in-vitro-diagnostics/biotin-interference-troponin-lab-tests-assays-subject-biotin-interference"
+    }
+   ]
+  },
+  {
+   "id": "F172",
+   "topic": "Vitamins and minerals",
+   "kind": "myth",
+   "status": "settled",
+   "changed": "2008",
+   "text": "Myth: ginkgo prevents memory loss. In the NIH's Ginkgo Evaluation of Memory study, 3,069 people aged 75 and older took ginkgo or a placebo for about 6 years, and ginkgo did not lower the rate of dementia or Alzheimer's. Number: 3,069 people.",
+   "source": "NIH",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "NIH",
+     "title": "Ginkgo biloba does not prevent dementia (GEM study)",
+     "url": "https://www.nih.gov/node/24516"
+    }
+   ]
+  },
+  {
+   "id": "F173",
+   "topic": "Food safety",
+   "kind": "fact",
+   "status": "settled",
+   "changed": "2012",
+   "text": "Cassia cinnamon, the common supermarket kind, is high in coumarin. Germany's risk agency (BfR) says about 2 g of cassia a day reaches the safe daily limit for an adult; Ceylon cinnamon has very little coumarin. Number: about 2 g a day.",
+   "source": "BfR",
+   "checked": "V",
+   "sources": [
+    {
+     "org": "BfR",
+     "title": "FAQ on coumarin in cinnamon and other foods",
+     "url": "https://www.bfr.bund.de/en/service/frequently-asked-questions/topic/faq-on-coumarin-in-cinnamon-and-other-foods/"
     }
    ]
   }
