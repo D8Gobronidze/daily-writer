@@ -174,6 +174,6 @@ test('a missing YouTube account does not stop TikTok', async () => {
 
 test('the check reads the connections and posts nothing', async () => {
   const b = withBuffer({}, {});
-  assert.deepEqual(await checkBuffer({ key: 'K', fetchFn: b.fetchFn }), [['TikTok', 'ok'], ['YouTube', 'no YouTube account is connected in Buffer']]);
+  assert.deepEqual(await checkBuffer({ key: 'K', fetchFn: b.fetchFn }), [['TikTok', 'ok'], ['YouTube', 'no YouTube account is connected in Buffer (it has: tiktok)']]);
   assert.equal(b.calls.some((c) => ['createPost', 'upload'].includes(c.op)), false);
 });

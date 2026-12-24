@@ -63,14 +63,16 @@ async function buffer(query, variables, { key, fetchFn }) {
 /** The TikTok or YouTube account connected to Buffer: { organizationId, channelId }. */
 export async function bufferChannel(service, opts) {
   const { account } = await buffer('query { account { organizations { id } } }', {}, opts);
+  const seen = [];
   for (const { id: organizationId } of account.organizations) {
     const { channels } = await buffer('query ($o: OrganizationId!) { channels(input: { organizationId: $o }) { id service isDisconnected isLocked } }', { o: organizationId }, opts);
     const ch = channels.find((c) => c.service === service);
+    seen.push(...channels.map((c) => c.service));
     if (!ch) continue;
     if (ch.isDisconnected || ch.isLocked) throw new Error(`the ${VIA_BUFFER[service]} account must be connected again in Buffer`);
     return { organizationId, channelId: ch.id };
   }
-  throw new Error(`no ${VIA_BUFFER[service]} account is connected in Buffer`);
+  throw new Error(`no ${VIA_BUFFER[service]} account is connected in Buffer (it has: ${seen.join(', ') || 'nothing'})`);
 }
 
 /** A YouTube title: the caption's first line unless one is given; at most 100 characters, no < or >. */
