@@ -1,7 +1,7 @@
 // Posts scheduled Reels (short vertical videos) to the Facebook Page and its Instagram account (free, Meta Graph API),
-// and to TikTok through Buffer (free plan, api.buffer.com) when BUFFER_API_KEY is set.
+// and to TikTok and YouTube Shorts through Buffer (free plan, api.buffer.com) when BUFFER_API_KEY is set.
 // The schedule and the videos live on the site, not in this public repo:
-//   SITE_URL/social/reels/reels.json  {"reels":[{"slug","video","postAt","facebook","instagram","tiktok"}]}
+//   SITE_URL/social/reels/reels.json  {"reels":[{"slug","video","postAt","facebook","instagram","tiktok","youtube"}]}
 //   SITE_URL/social/reels/<video>     the MP4 (vertical 9:16, up to 90 s)
 // What already went out is kept in reels-posted.json here (slugs and Meta ids only), committed by the workflow.
 // A reel is posted once its postAt has passed, and skipped when it is more than MAX_LATE_HOURS late (after an
@@ -12,6 +12,7 @@ import { graph, resolvePage } from './social.mjs';
 export const STATE_FILE = new URL('./reels-posted.json', import.meta.url);
 export const MAX_LATE_HOURS = 72;
 const META = ['facebook', 'instagram'];
+const VIA_BUFFER = { tiktok: 'TikTok', youtube: 'YouTube' };
 const BUFFER = 'https://api.buffer.com';
 const BUFFER_UPLOAD = 'https://uploads.buffer.com/uploads';
 const RUPLOAD = 'https://rupload.facebook.com/video-upload/v26.0';
@@ -59,24 +60,34 @@ async function buffer(query, variables, { key, fetchFn }) {
   return body.data;
 }
 
-/** The TikTok account connected to Buffer: { organizationId, channelId }. */
-export async function tiktokChannel(opts) {
+/** The TikTok or YouTube account connected to Buffer: { organizationId, channelId }. */
+export async function bufferChannel(service, opts) {
   const { account } = await buffer('query { account { organizations { id } } }', {}, opts);
   for (const { id: organizationId } of account.organizations) {
     const { channels } = await buffer('query ($o: OrganizationId!) { channels(input: { organizationId: $o }) { id service isDisconnected isLocked } }', { o: organizationId }, opts);
-    const ch = channels.find((c) => c.service === 'tiktok');
+    const ch = channels.find((c) => c.service === service);
     if (!ch) continue;
-    if (ch.isDisconnected || ch.isLocked) throw new Error('the TikTok account must be connected again in Buffer');
+    if (ch.isDisconnected || ch.isLocked) throw new Error(`the ${VIA_BUFFER[service]} account must be connected again in Buffer`);
     return { organizationId, channelId: ch.id };
   }
-  throw new Error('no TikTok account is connected in Buffer');
+  throw new Error(`no ${VIA_BUFFER[service]} account is connected in Buffer`);
 }
 
-// TikTok video: the file goes to Buffer, Buffer publishes it at once. A post with the same caption that is already on
+/** A YouTube title: the caption's first line unless one is given; at most 100 characters, no < or >. */
+export const youtubeTitle = (r) => (r.youtubeTitle || r.youtube.trim().split('\n')[0]).replace(/[<>]/g, '').trim().slice(0, 100);
+
+// What each network needs besides the caption. TikTok: own-business videos carry its "Promotional content" label, as its
+// rules ask. YouTube: a Short in the Education category. Realistic AI footage is labelled on both.
+const metadataFor = (net, r) => (net === 'tiktok'
+  ? { tiktok: { isBrandOrganic: true, isAiGenerated: Boolean(r.tiktokAi) } }
+  : { youtube: { type: 'short', title: youtubeTitle(r), categoryId: '27', privacy: 'public', madeForKids: false, isAiGenerated: Boolean(r.tiktokAi) } });
+
+// TikTok or YouTube video: the file goes to Buffer, Buffer publishes it at once. A post with the same caption that is already on
 // its way (a run that died before it was remembered) is reused, so a video never goes out twice.
-export async function tiktokReel({ key, videoUrl, filename, caption, ai = false, fetchFn, wait, tries = 18 }) {
+export async function bufferReel({ net, reel, key, videoUrl, fetchFn, wait, tries = 18 }) {
   const opts = { key, fetchFn };
-  const { organizationId, channelId } = await tiktokChannel(opts);
+  const caption = net === 'youtube' ? reel.youtube.replace(/[<>]/g, '') : reel[net];
+  const { organizationId, channelId } = await bufferChannel(net, opts);
   const recent = await buffer(`query ($o: OrganizationId!, $c: ChannelId!) {
     posts(first: 50, input: { organizationId: $o, sort: [{ field: createdAt, direction: desc }], filter: { channelIds: [$c], status: [scheduled, sending, sent] } }) { edges { node { id text } } } }`,
   { o: organizationId, c: channelId }, opts);
@@ -90,7 +101,7 @@ export async function tiktokReel({ key, videoUrl, filename, caption, ai = false,
       method: 'POST',
       headers: {
         Authorization: `Bearer ${key}`, 'Tus-Resumable': '1.0.0', 'Content-Type': 'application/offset+octet-stream',
-        'Upload-Length': String(bytes.length), 'Upload-Metadata': `filename ${b64(filename)},organizationId ${b64(organizationId)}`,
+        'Upload-Length': String(bytes.length), 'Upload-Metadata': `filename ${b64(reel.video)},organizationId ${b64(organizationId)}`,
       },
       body: bytes,
     });
@@ -99,9 +110,8 @@ export async function tiktokReel({ key, videoUrl, filename, caption, ai = false,
     const { createPost } = await buffer(`mutation ($input: CreatePostInput!) {
       createPost(input: $input) { ... on PostActionSuccess { post { id } } ... on MutationError { message } } }`, { input: {
       channelId, text: caption, schedulingType: 'automatic', mode: 'shareNow',
-      assets: [{ video: { id: asset.id, metadata: { thumbnailOffset: 1500 } } }],
-      // Own-business videos carry TikTok's "Promotional content" label, as its rules ask; realistic AI footage is labelled too.
-      metadata: { tiktok: { isBrandOrganic: true, isAiGenerated: Boolean(ai) } },
+      assets: [{ video: { id: asset.id, ...(net === 'tiktok' ? { metadata: { thumbnailOffset: 1500 } } : {}) } }],
+      metadata: metadataFor(net, reel),
     } }, opts);
     id = createPost.post?.id;
     if (!id) throw new Error(`Buffer did not take the post: ${createPost.message ?? 'no reason given'}`);
@@ -113,10 +123,19 @@ export async function tiktokReel({ key, videoUrl, filename, caption, ai = false,
       post = (await buffer('query ($id: PostId!) { post(input: { id: $id }) { status error { message } } }', { id }, opts)).post;
     } catch { /* the post exists; ask again */ }
     if (post?.status === 'sent') break;
-    if (post?.status === 'error') throw new Error(`TikTok refused the video: ${post.error?.message ?? 'no reason given'}`);
+    if (post?.status === 'error') throw new Error(`${VIA_BUFFER[net]} refused the video: ${post.error?.message ?? 'no reason given'}`);
     await wait(10_000);
   }
   return id;
+}
+
+/** Read-only: is each account connected in Buffer and ready? Returns [[name, 'ok' or the problem]]; no account names (public logs). */
+export async function checkBuffer({ key, fetchFn = fetch }) {
+  const out = [];
+  for (const [service, name] of Object.entries(VIA_BUFFER)) {
+    try { await bufferChannel(service, { key, fetchFn }); out.push([name, 'ok']); } catch (err) { out.push([name, err.message]); }
+  }
+  return out;
 }
 
 export async function readState(file = STATE_FILE) {
@@ -132,10 +151,10 @@ export async function runReels({ siteUrl, token, bufferKey = '', state, fetchFn 
   const res = await fetchFn(`${base}/social/reels/reels.json?t=${now.getTime()}`);
   if (res.status === 404) { log('No reel schedule on the site yet.'); return { posted: [], failed: [] }; }
   if (!res.ok) throw new Error(`The reel schedule answered HTTP ${res.status}`);
-  const todo = due(await res.json(), state, now, bufferKey ? [...META, 'tiktok'] : META);
+  const todo = due(await res.json(), state, now, bufferKey ? [...META, ...Object.keys(VIA_BUFFER)] : META);
   if (!todo.length) { log('No reel is due.'); return { posted: [], failed: [] }; }
 
-  // Looked up only when needed, and inside each attempt: trouble at Meta must not stop TikTok, or the other way round.
+  // Looked up only when needed, and inside each attempt: trouble at Meta must not stop the others, or the other way round.
   let meta;
   const metaPage = () => (meta ??= resolvePage(token, fetchFn));
   const posted = [];
@@ -145,8 +164,8 @@ export async function runReels({ siteUrl, token, bufferKey = '', state, fetchFn 
     for (const net of r.missing) {
       try {
         let id;
-        if (net === 'tiktok') {
-          id = await tiktokReel({ key: bufferKey, videoUrl, filename: r.video, caption: r.tiktok, ai: r.tiktokAi, fetchFn, wait });
+        if (VIA_BUFFER[net]) {
+          id = await bufferReel({ net, reel: r, key: bufferKey, videoUrl, fetchFn, wait });
         } else {
           const { page, pageToken } = await metaPage();
           const igId = page.instagram_business_account?.id;
@@ -166,9 +185,16 @@ export async function runReels({ siteUrl, token, bufferKey = '', state, fetchFn 
   return { posted, failed };
 }
 
-// node reels.mjs: SITE_URL and META_PAGE_TOKEN (and BUFFER_API_KEY for TikTok) from the environment; saves reels-posted.json; fails (and emails) on any error.
+// node reels.mjs: SITE_URL and META_PAGE_TOKEN (and BUFFER_API_KEY for TikTok and YouTube) from the environment; saves reels-posted.json; fails (and emails) on any error.
+// node reels.mjs --check: only looks whether TikTok and YouTube are connected in Buffer; posts nothing.
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { SITE_URL, META_PAGE_TOKEN, BUFFER_API_KEY } = process.env;
+  if (process.argv.includes('--check')) {
+    if (!BUFFER_API_KEY) { console.error('BUFFER_API_KEY is not set.'); process.exit(1); }
+    const found = await checkBuffer({ key: BUFFER_API_KEY });
+    for (const [name, result] of found) console.log(`${name}: ${result}`);
+    process.exit(found.every(([, result]) => result === 'ok') ? 0 : 1);
+  }
   if (!SITE_URL || !META_PAGE_TOKEN) { console.error('SITE_URL and META_PAGE_TOKEN are needed.'); process.exit(1); }
   const state = await readState();
   const { posted, failed } = await runReels({ siteUrl: SITE_URL, token: META_PAGE_TOKEN, bufferKey: BUFFER_API_KEY, state });

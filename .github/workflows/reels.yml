@@ -1,12 +1,17 @@
 name: Reels (scheduled videos)
 
 # Every hour: posts the short videos whose time has come (schedule on the site: SITE_URL/social/reels/reels.json)
-# to the Facebook Page, Instagram and TikTok (via Buffer, once BUFFER_API_KEY is set), then commits reels-posted.json so nothing goes out twice. Free (public repo).
+# to the Facebook Page, Instagram, TikTok and YouTube (the last two via Buffer, once BUFFER_API_KEY is set), then commits reels-posted.json so nothing goes out twice. Free (public repo).
 # A failed network is tried again next hour for up to 3 days; any failure fails the run (and emails).
 on:
   schedule:
     - cron: "41 * * * *"
   workflow_dispatch:
+    inputs:
+      check:
+        description: Only check that TikTok and YouTube are connected (posts nothing)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -29,7 +34,7 @@ jobs:
           SITE_URL: ${{ secrets.SITE_URL }}
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-        run: node reels.mjs
+        run: node reels.mjs ${{ inputs.check && '--check' || '' }}
       - name: Remember what went out
         if: always()
         run: |
