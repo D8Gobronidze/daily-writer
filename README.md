@@ -12,7 +12,7 @@ the run rejects ids that are missing or debated, and the source name and link co
 fact, edit `facts.json` (`status`: settled, official-only or debated; `checked`: V = confirmed, R = open the link once).
 
 Secrets (Settings → Secrets and variables → Actions): `SITE_URL`, `BLOG_AUTOMATION_TOKEN`, `GEMINI_API_KEY`,
-`PIXABAY_API_KEY`, `PEXELS_API_KEY` (optional, pexels.com/api), `META_PAGE_TOKEN`.
+`PIXABAY_API_KEY`, `PEXELS_API_KEY` (optional, pexels.com/api), `META_PAGE_TOKEN`, `BUFFER_API_KEY` (optional, TikTok).
 
 ```sh
 npm ci
@@ -34,4 +34,5 @@ The schedule and the MP4 files are stored and deployed with the site, not in thi
 - A network that fails is tried again every hour for up to 3 days, and every failure emails.
 - A reel more than 3 days late is skipped, so after an outage the Page is never flooded.
 - Leave `facebook` or `instagram` empty to post to only one network.
+- TikTok: add a `tiktok` caption (and `"tiktokAi": true` for realistic AI footage). It goes out through a free Buffer account with the TikTok profile connected. Put its API key in the `BUFFER_API_KEY` secret (scopes: account, posts and assets, read and write). Without the secret, TikTok is skipped.
 - Run it by hand with Actions → **Reels (scheduled videos)** → **Run workflow**.

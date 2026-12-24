@@ -88,3 +88,68 @@ test('no schedule on the site, or nothing due: no Meta calls', async () => {
     assert.equal(calls.filter((c) => c.host !== 'example.test').length, 0);
   }
 });
+
+// A fake Buffer in front of the fake Meta. `statuses` are the publishing checks in order.
+function withBuffer(meta, { channels = [{ id: 'TT', service: 'tiktok' }], recent = [], statuses = ['sending', 'sent'], refuse = '' } = {}) {
+  const calls = [];
+  const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
+  const fetchFn = async (url, init = {}) => {
+    const u = new URL(String(url));
+    if (u.pathname.endsWith('.mp4')) return new Response('video-bytes');
+    if (u.host === 'uploads.buffer.com') { calls.push({ op: 'upload', headers: init.headers, body: String(init.body) }); return json({ id: 'A1', status: 'ready' }, 201); }
+    if (u.host !== 'api.buffer.com') return meta.fetchFn(url, init);
+    const { query, variables } = JSON.parse(init.body);
+    const op = ['createPost', 'organizations {', 'channels(', 'posts(', 'post('].find((k) => query.includes(k));
+    calls.push({ op, variables, headers: init.headers });
+    if (op === 'createPost') return json({ data: { createPost: refuse ? { message: refuse } : { post: { id: 'P1' } } } });
+    if (op === 'organizations {') return json({ data: { account: { organizations: [{ id: 'O1' }] } } });
+    if (op === 'channels(') return json({ data: { channels } });
+    if (op === 'posts(') return json({ data: { posts: { edges: recent.map((node) => ({ node })) } } });
+    const status = statuses.shift() ?? 'sending';
+    return json({ data: { post: { status, error: status === 'error' ? { message: 'bad video' } : null } } });
+  };
+  return { calls, fetchFn };
+}
+const AT = '2026-12-04T00:00:00Z';
+const ttReel = (extra = {}) => reel('mag', AT, { facebook: '', instagram: '', tiktok: 'TT mag', ...extra });
+const run = (b, state = {}, extra = {}) => runReels({ siteUrl: 'https://example.test', token: 'T', bufferKey: 'K', state, fetchFn: b.fetchFn, now: NOW, wait: async () => {}, log: () => {}, ...extra });
+
+test('TikTok: the video is uploaded to Buffer, published at once with its labels, and remembered', async () => {
+  const b = withBuffer(fakeMeta({ schedule: { reels: [ttReel({ tiktokAi: true })] } }));
+  const state = {};
+  assert.deepEqual(await run(b, state), { posted: ['mag tiktok'], failed: [] });
+  assert.equal(state.mag.tiktok, 'P1');
+  const up = b.calls.find((c) => c.op === 'upload');
+  assert.deepEqual([up.body, up.headers['Upload-Length'], up.headers.Authorization], ['video-bytes', '11', 'Bearer K']);
+  const { input } = b.calls.find((c) => c.op === 'createPost').variables;
+  assert.deepEqual([input.channelId, input.text, input.mode, input.schedulingType, input.assets[0].video.id], ['TT', 'TT mag', 'shareNow', 'automatic', 'A1']);
+  assert.deepEqual(input.metadata.tiktok, { isBrandOrganic: true, isAiGenerated: true });
+});
+
+test('TikTok is skipped without a Buffer key, and without a caption', async () => {
+  const noKey = withBuffer(fakeMeta({ schedule: { reels: [ttReel()] } }));
+  assert.deepEqual(await run(noKey, {}, { bufferKey: undefined }), { posted: [], failed: [] });
+  const noCaption = withBuffer(fakeMeta({ schedule: { reels: [reel('mag', AT)] } }));
+  assert.deepEqual((await run(noCaption)).posted, ['mag facebook', 'mag instagram']);
+  assert.equal(noKey.calls.length + noCaption.calls.length, 0);
+});
+
+test('TikTok never posts twice: a post already on its way is reused, and a slow one counts as posted', async () => {
+  const again = withBuffer(fakeMeta({ schedule: { reels: [ttReel()] } }), { recent: [{ id: 'OLD', text: 'TT mag' }], statuses: [] });
+  const state = {};
+  assert.deepEqual((await run(again, state)).posted, ['mag tiktok']);
+  assert.equal(state.mag.tiktok, 'OLD');
+  assert.equal(again.calls.some((c) => c.op === 'createPost' || c.op === 'upload'), false);
+});
+
+test('TikTok trouble does not stop Facebook and Instagram, and Meta trouble does not stop TikTok', async () => {
+  for (const [opts, why] of [[{ channels: [] }, /no TikTok account/], [{ channels: [{ id: 'TT', service: 'tiktok', isDisconnected: true }] }, /connected again/], [{ refuse: 'limit' }, /did not take the post: limit/], [{ statuses: ['error'] }, /refused the video: bad video/]]) {
+    const out = await run(withBuffer(fakeMeta({ schedule: { reels: [reel('mag', AT, { tiktok: 'TT mag' })] } }), opts));
+    assert.deepEqual(out.posted, ['mag facebook', 'mag instagram']);
+    assert.match(out.failed[0], why);
+  }
+  const meta = fakeMeta({ schedule: { reels: [reel('mag', AT, { tiktok: 'TT mag' })] } });
+  const down = { fetchFn: async (u, i) => (String(u).includes('facebook.com') ? new Response('{"error":{"message":"down"}}', { status: 500 }) : meta.fetchFn(u, i)) };
+  const out = await run(withBuffer(down));
+  assert.deepEqual([out.posted, out.failed.length], [['mag tiktok'], 2]);
+});
