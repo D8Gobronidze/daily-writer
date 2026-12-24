@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avgSentenceWords, beliefProblem, isDue, plainWords, longestSentences, slugsFromLlms, styleFor, validatePost } from './validate.mjs';
+import { avgSentenceWords, beliefProblem, isDraft, isDue, plainWords, longestSentences, slugsFromLlms, styleFor, validatePost } from './validate.mjs';
 
 const words = (n) => Array.from({ length: n }, (_, i) => `word${i % 7 ? '' : 's'}`).join(' ');
 const post = (over = {}) => ({
@@ -259,4 +259,11 @@ test('CBD posts: hemp CBD only, with the legal and safety notes', () => {
 
 test('CBD belongs only in standard posts', () => {
   assert.match(validatePost(post({ summary: 'About CBD.' }), [], null, 'myth').join(), /only in standard posts/);
+});
+
+test('a draft is never treated as live, and an answer without a status is live', () => {
+  assert.equal(isDraft({ status: 'draft' }), true);
+  assert.equal(isDraft({ status: 'hidden' }), true);
+  assert.equal(isDraft({ status: 'published' }), false);
+  assert.equal(isDraft({ url: 'https://example.com/blog/a/' }), false);
 });

@@ -216,6 +216,9 @@ export function isDue(runs, now) {
   return now.getTime() - newest >= 3 * DAY_MS - 6 * 60 * 60 * 1000;
 }
 
+// The site keeps a new post as a draft until the owner publishes it. An answer without a status means it is live.
+export const isDraft = (result) => result.status !== undefined && result.status !== 'published';
+
 // Slugs of every post already on the blog, from the "## Blog" section of /llms.txt.
 export function slugsFromLlms(llms) {
   const start = llms.indexOf('## Blog');

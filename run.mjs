@@ -1,4 +1,5 @@
-// Writes one researched blog post and publishes it through the site's automation endpoint.
+// Writes one researched blog post and sends it to the site's automation endpoint, which keeps it as a draft
+// until the owner publishes it (a site that answers without a status publishes right away).
 // Runs daily on GitHub Actions; it only writes when the newest automated post is 3+ days old.
 // Free: Gemini (free tier) picks a topic and writes; Europe PMC (free) supplies the studies.
 // Env: SITE_URL, BLOG_AUTOMATION_TOKEN, GEMINI_API_KEY.
@@ -9,7 +10,7 @@ import { findPhoto } from './photos.mjs';
 import { PHOTO_WAIT_HOURS, checkToken, commentOn, deletePosts, headingsOf, photoPending, sharePost, wentOut } from './social.mjs';
 import { pingIndexNow } from './indexnow.mjs';
 import { QUIZ_SCHEMA, QUIZ_SYSTEM, builtInTopics, isQuizDue, quizPayload, quizProblems, quizPrompt, quizShare } from './quiz.mjs';
-import { EDU, MYTH, beliefProblem, isDue, plainWords, seasonFor, seasonNote, slugsFromLlms, styleFor, validatePost, MIN_WORDS, MAX_WORDS } from './validate.mjs';
+import { EDU, MYTH, beliefProblem, isDraft, isDue, plainWords, seasonFor, seasonNote, slugsFromLlms, styleFor, validatePost, MIN_WORDS, MAX_WORDS } from './validate.mjs';
 
 const MIN_PAPERS = 4;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -272,20 +273,23 @@ async function addMissingPhotos(system) {
 // Shares a published post to Facebook and Instagram (when META_PAGE_TOKEN is set) and records it on the
 // site once either network took it, so it is never shared twice; never fails the run.
 // `manual`: the owner asked for this post ("Share an existing post"), so it goes out even without a photo.
+// Returns whether it went out.
 async function share(slug, manual = false) {
-  if (!process.env.META_PAGE_TOKEN) return;
+  if (!process.env.META_PAGE_TOKEN) return false;
   try {
     const p = JSON.parse(await siteFetch(`/api/posts/${encodeURIComponent(slug)}`));
     const image = p.cover?.imageUrl ? (p.cover.imageUrl.startsWith('/') ? site + p.cover.imageUrl : p.cover.imageUrl) : null;
     if (!manual && photoPending({ imageUrl: image, publishedAt: p.publishedAt })) {
       console.log(`Waiting to share ${slug}: no photo yet (the next run looks again; after ${PHOTO_WAIT_HOURS} h it goes out anyway).`);
-      return;
+      return false;
     }
     const result = await sharePost({ title: p.title, summary: p.summary, url: p.url, imageUrl: image, tags: p.tags ?? [], product: p.product ?? null, headings: headingsOf(p.bodyHtml) }, { only: (process.env.SHARE_ONLY ?? '').trim() });
     console.log(`Shared ${slug}: ${JSON.stringify(result)}`);
     if (wentOut(result) && !process.env.SHARE_ONLY) await siteFetch(`/api/automation/shared/${encodeURIComponent(slug)}`, { method: 'PUT', body: '{}' });
+    return wentOut(result);
   } catch (err) {
     console.log(`Sharing ${slug} failed: ${err instanceof Error ? err.message : err}`);
+    return false;
   }
 }
 
@@ -294,7 +298,10 @@ async function shareWaiting() {
   if (!process.env.META_PAGE_TOKEN) return;
   try {
     const { posts } = JSON.parse(await siteFetch('/api/automation/unshared'));
-    for (const slug of posts) await share(slug);
+    for (const slug of posts) {
+      // Search engines hear about it now too: it was a draft when it was written.
+      if (await share(slug)) console.log(`IndexNow: ${await pingIndexNow([`${site}/blog/${slug}/`, `${site}/blog/`], { site })}`);
+    }
   } catch (err) {
     console.log(`Sharing waiting posts skipped: ${err instanceof Error ? err.message : err}`);
   }
@@ -411,7 +418,7 @@ async function main() {
       publish: async (ready) => {
         const result = JSON.parse(await siteFetch(`/api/automation/posts/${encodeURIComponent(rewriteSlug)}`, { method: 'PUT', body: JSON.stringify(ready) }));
         console.log(`Rewritten: ${result.url}`);
-        console.log(`IndexNow: ${await pingIndexNow([result.url], { site })}`);
+        if (!isDraft(result)) console.log(`IndexNow: ${await pingIndexNow([result.url], { site })}`);
       },
     });
     return;
@@ -439,9 +446,13 @@ async function main() {
     existing: [...runs.map((r) => r.slug), ...slugsFromLlms(llms)],
     publish: async (ready, photoQueries) => {
       const result = JSON.parse(await siteFetch('/api/automation/posts', { method: 'POST', body: JSON.stringify(ready) }));
-      console.log(`Published: ${result.url}`);
+      // The site decides: a draft waits for the owner, so it is not announced or shared yet. Once the owner
+      // publishes it, shareWaiting() sends it out on the next run.
+      const draft = isDraft(result);
+      console.log(draft ? `"${ready.title}" is waiting for review: ${result.admin}` : `Published: ${result.url}`);
+      if (draft && process.env.GITHUB_ACTIONS) console.log('::notice::A new post is waiting for review in Admin → Blog.');
       // Tell Bing (and so ChatGPT search / Copilot) about the new post and the updated blog list right away.
-      console.log(`IndexNow: ${await pingIndexNow([result.url, `${site}/blog/`], { site })}`);
+      if (!draft) console.log(`IndexNow: ${await pingIndexNow([result.url, `${site}/blog/`], { site })}`);
       // The photo comes second: a post without one still goes out (and gets one on a later run).
       if (process.env.PIXABAY_API_KEY || process.env.PEXELS_API_KEY) {
         try {
@@ -452,7 +463,7 @@ async function main() {
           console.log(`No photo: ${err instanceof Error ? err.message : err}`);
         }
       }
-      await share(ready.slug);
+      if (!draft) await share(ready.slug);
     },
   });
 }
