@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { due, runReels, MAX_LATE_HOURS } from './reels.mjs';
+import { checkBuffer, due, runReels, youtubeTitle, MAX_LATE_HOURS } from './reels.mjs';
 
 const NOW = new Date('2026-12-04T00:30:00Z');
 const reel = (slug, postAt, extra = {}) => ({ slug, video: `${slug}.mp4`, postAt, facebook: `FB ${slug}`, instagram: `IG ${slug}`, ...extra });
@@ -152,4 +152,28 @@ test('TikTok trouble does not stop Facebook and Instagram, and Meta trouble does
   const down = { fetchFn: async (u, i) => (String(u).includes('facebook.com') ? new Response('{"error":{"message":"down"}}', { status: 500 }) : meta.fetchFn(u, i)) };
   const out = await run(withBuffer(down));
   assert.deepEqual([out.posted, out.failed.length], [['mag tiktok'], 2]);
+});
+
+test('YouTube: a public Short, titled with the first line of the caption, and remembered', async () => {
+  const b = withBuffer(fakeMeta({ schedule: { reels: [reel('mag', AT, { facebook: '', instagram: '', youtube: 'Sleep well?\nLess <b> more', tiktokAi: true })] } }), { channels: [{ id: 'TT', service: 'tiktok' }, { id: 'YT', service: 'youtube' }] });
+  const state = {};
+  assert.deepEqual(await run(b, state), { posted: ['mag youtube'], failed: [] });
+  assert.equal(state.mag.youtube, 'P1');
+  const { input } = b.calls.find((c) => c.op === 'createPost').variables;
+  assert.deepEqual([input.channelId, input.text, input.assets[0]], ['YT', 'Sleep well?\nLess b more', { video: { id: 'A1' } }]);
+  assert.deepEqual(input.metadata, { youtube: { type: 'short', title: 'Sleep well?', categoryId: '27', privacy: 'public', madeForKids: false, isAiGenerated: true } });
+  assert.equal(youtubeTitle({ youtube: 'First\nx', youtubeTitle: 'Own title' }), 'Own title');
+  assert.equal(youtubeTitle({ youtube: 'x'.repeat(150) }).length, 100);
+});
+
+test('a missing YouTube account does not stop TikTok', async () => {
+  const out = await run(withBuffer(fakeMeta({ schedule: { reels: [ttReel({ youtube: 'YT mag' })] } })));
+  assert.deepEqual(out.posted, ['mag tiktok']);
+  assert.match(out.failed[0], /^mag youtube: no YouTube account/);
+});
+
+test('the check reads the connections and posts nothing', async () => {
+  const b = withBuffer({}, {});
+  assert.deepEqual(await checkBuffer({ key: 'K', fetchFn: b.fetchFn }), [['TikTok', 'ok'], ['YouTube', 'no YouTube account is connected in Buffer (it has: tiktok)']]);
+  assert.equal(b.calls.some((c) => ['createPost', 'upload'].includes(c.op)), false);
 });
