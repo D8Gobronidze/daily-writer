@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avgSentenceWords, beliefProblem, isDraft, isDue, plainWords, longestSentences, slugsFromLlms, styleFor, validatePost } from './validate.mjs';
+import { avgSentenceWords, beliefProblem, isDraft, isDue, noLongDashes, polish, plainWords, longestSentences, slugsFromLlms, styleFor, validatePost } from './validate.mjs';
 
 const words = (n) => Array.from({ length: n }, (_, i) => `word${i % 7 ? '' : 's'}`).join(' ');
 const post = (over = {}) => ({
@@ -266,4 +266,25 @@ test('a draft is never treated as live, and an answer without a status is live',
   assert.equal(isDraft({ status: 'hidden' }), true);
   assert.equal(isDraft({ status: 'published' }), false);
   assert.equal(isDraft({ url: 'https://example.com/blog/a/' }), false);
+});
+
+test('long dashes never survive, whatever the writer does', () => {
+  assert.equal(noLongDashes('Cortisol—a stress hormone—is often measured.'), 'Cortisol, a stress hormone, is often measured.');
+  assert.equal(noLongDashes('Take it for 8–12 weeks, 1.0 — 1.2 g'), 'Take it for 8 to 12 weeks, 1.0 to 1.2 g');
+  assert.equal(noLongDashes('It works, — sometimes &mdash; not always'), 'It works, sometimes, not always');
+  assert.equal(noLongDashes('— one\n— two —'), '- one\n- two');
+  assert.deepEqual(noLongDashes({ a: ['x — y'], n: 2 }), { a: ['x, y'], n: 2 });
+  assert.equal(noLongDashes('Well-known, low-fat\n\n---\n- item'), 'Well-known, low-fat\n\n---\n- item');
+});
+
+test('polish fixes the title, openers and links', () => {
+  const site = 'https://example.com';
+  const p = polish(post({
+    title: 'Zinc — what trials show',
+    body: 'Zinc helps. Furthermore, it is cheap.\n\nMoreover, see [our egg guide](https://example.com/blog/eggs/), [eggs again](/blog/eggs/), [gone](/blog/gone/) and [a shop](https://shop.example/x).',
+  }), { site, linkable: ['eggs'] });
+  assert.equal(p.title, 'Zinc: what trials show');
+  assert.equal(p.body, 'Zinc helps. It is cheap.\n\nSee [our egg guide](/blog/eggs/), eggs again, gone and a shop.');
+  assert.deepEqual(p.sources, post().sources);
+  assert.deepEqual(validatePost(polish(post()), []), []);
 });

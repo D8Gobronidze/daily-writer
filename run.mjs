@@ -10,7 +10,7 @@ import { findPhoto } from './photos.mjs';
 import { PHOTO_WAIT_HOURS, checkToken, commentOn, deletePosts, headingsOf, photoPending, sharePost, wentOut } from './social.mjs';
 import { pingIndexNow } from './indexnow.mjs';
 import { QUIZ_SCHEMA, QUIZ_SYSTEM, builtInTopics, isQuizDue, quizPayload, quizProblems, quizPrompt, quizShare } from './quiz.mjs';
-import { EDU, MYTH, beliefProblem, isDraft, isDue, plainWords, seasonFor, seasonNote, slugsFromLlms, styleFor, validatePost, MIN_WORDS, MAX_WORDS } from './validate.mjs';
+import { EDU, MYTH, beliefProblem, isDraft, isDue, noLongDashes, polish, plainWords, seasonFor, seasonNote, slugsFromLlms, styleFor, validatePost, MIN_WORDS, MAX_WORDS } from './validate.mjs';
 
 const MIN_PAPERS = 4;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -195,10 +195,10 @@ ${notes}
 </notes>
 
 Write the post as JSON:
-- title: ${style === 'myth' ? 'starts with "Myth or truth:" and names the theme, under 70 characters (e.g. "Myth or truth: 4 beliefs about breakfast").' : `specific and useful, no clickbait, short enough to fit two lines on a phone: under ${style === 'educational' ? 60 : 70} characters (e.g. "Omega-3 and your heart: what trials show").`}
+- title: ${style === 'myth' ? 'starts with "Myth or truth:" and names the theme, under 70 characters (e.g. "Myth or truth: 4 beliefs about breakfast").' : `specific and useful, no clickbait, the main search words near the start, under 60 characters so search results show all of it (e.g. "Omega-3 and your heart: what trials show").`}
 - slug: lowercase words joined by hyphens, from the title.
 - kind: ${style === 'standard' ? '"news" if it is about research from the last 6 months, otherwise "guide".' : '"guide".'}
-- summary: one or two short, simple sentences, under 300 characters, for the blog list, search results and social posts. Everyday words only, no lab or study terms (say "vitamin D blood levels", not "serum 25-hydroxyvitamin D"; "how well the body absorbs it", not "bioavailability"). Say what the reader will learn.
+- summary: one or two short, simple sentences, under 155 characters so search results show all of it, for the blog list, search results and social posts. Everyday words only, no lab or study terms (say "vitamin D blood levels", not "serum 25-hydroxyvitamin D"; "how well the body absorbs it", not "bioavailability"). Say what the reader will learn.
 - body: Markdown, ${STYLE[style].body} Do not repeat the title as a heading and do not include a sources section (the site adds one).
 - sources: 3 to 8 of the study URLs from the notes you relied on, each with a short plain title.
 - categorySlug: one slug from the category list.
@@ -334,7 +334,7 @@ async function weeklyQuiz() {
     let prompt = quizPrompt({ topics, posts });
     for (let attempt = 1; attempt <= 2; attempt++) {
       console.log(`Writing this week's Health IQ test (attempt ${attempt})…`);
-      const quiz = await askJson({ system: QUIZ_SYSTEM, schema: QUIZ_SCHEMA, prompt });
+      const quiz = noLongDashes(await askJson({ system: QUIZ_SYSTEM, schema: QUIZ_SCHEMA, prompt }));
       const problems = quizProblems(quiz);
       if (problems.length) {
         console.log(`  Not usable: ${problems.join('; ')}`);
@@ -411,6 +411,7 @@ async function main() {
     const note = (process.env.REWRITE_NOTE ?? '').trim();
     await researchAndWrite({
       system, context, style, theme: old.title,
+      linkable: slugsFromLlms(llms).filter((x) => x !== rewriteSlug),
       existing: [...runs.map((r) => r.slug), ...slugsFromLlms(llms)].filter((x) => x !== rewriteSlug),
       firstFeedback: note ? [`the owner asked for a rewrite: ${note}`] : null,
       note,
@@ -443,6 +444,7 @@ async function main() {
 
   await researchAndWrite({
     system, context, style,
+    linkable: slugsFromLlms(llms),
     existing: [...runs.map((r) => r.slug), ...slugsFromLlms(llms)],
     publish: async (ready, photoQueries) => {
       const result = JSON.parse(await siteFetch('/api/automation/posts', { method: 'POST', body: JSON.stringify(ready) }));
@@ -491,7 +493,7 @@ Today is ${new Date().toISOString().slice(0, 10)}.`;
 
 // Finds research, writes the post and hands it to `publish` once it passes every rule (3 tries each).
 // `theme`/`fixSlug`: a rewrite keeps the old post's theme and address.
-async function researchAndWrite({ system, context, style, existing, publish, theme = null, fixSlug = null, firstFeedback = null, note = '' }) {
+async function researchAndWrite({ system, context, style, existing, publish, linkable = [], theme = null, fixSlug = null, firstFeedback = null, note = '' }) {
   // Find a topic with enough research behind it (up to 3 ideas).
   let topic = null;
   let papers = [];
@@ -568,6 +570,8 @@ async function researchAndWrite({ system, context, style, existing, publish, the
       if (!err.invalidJson) throw err;
       post = { _error: 'the response was not valid JSON' };
     }
+    // Long dashes, stock openers and links to pages that don't exist are fixed here, never left to the writer.
+    if (!post._error) post = polish(post, { site, linkable });
     // Myth posts: swap simple study words for everyday ones here instead of rejecting the post for them.
     if (!post._error && style === 'myth') {
       const swapped = plainWords(post);

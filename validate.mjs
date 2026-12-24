@@ -73,6 +73,46 @@ export function plainWords(post) {
   return [...changed];
 }
 
+// Long dashes read as machine-written, and the owner never wants one. Ranges get "to", a dash between
+// words becomes a comma. Works on a string, or on every string inside a list or object.
+export function noLongDashes(x) {
+  if (Array.isArray(x)) return x.map(noLongDashes);
+  if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, noLongDashes(v)]));
+  if (typeof x !== 'string' || /^https?:\/\/\S+$/.test(x)) return x;
+  return x
+    .replace(/&[mn]dash;/g, '\u2014')
+    .replace(/(\d[%\w]*) ?[\u2012-\u2015] ?(?=[$\d])/g, '$1 to ')
+    .replace(/^([ \t]*)[\u2012-\u2015][ \t]*/gm, '$1- ')
+    .replace(/[ \t]*[\u2012-\u2015][ \t]*$/gm, '')
+    .replace(/([,;:.!?])[ \t]*[\u2012-\u2015][ \t]*/g, '$1 ')
+    .replace(/[ \t]*[\u2012-\u2015][ \t]*/g, ', ');
+}
+
+// Openers that add nothing: "Furthermore, zinc…" → "Zinc…".
+const OPENERS = /(^|[.!?]\s+|\n)(?:Furthermore|Moreover|Additionally|Notably|Crucially|Interestingly|Importantly|In conclusion),\s+(\p{L})/gu;
+
+// Fixes in code what a writer model keeps getting wrong: long dashes, stock openers, and links.
+// `linkable`: slugs of posts on the blog. A link to one is kept once, as /blog/slug/; any other link keeps only its words
+// (sources are listed under the post, so the body never needs an outside link).
+export function polish(post, { site = '', linkable = [] } = {}) {
+  const out = noLongDashes(post);
+  // In a title a dash separates two parts, so it becomes a colon.
+  if (typeof post.title === 'string' && !post.title.includes(':')) out.title = noLongDashes(post.title.replace(/\s+[\u2012-\u2015]\s+/, ': '));
+  for (const key of ['summary', 'body']) {
+    if (typeof out[key] === 'string') out[key] = out[key].replace(OPENERS, (_, before, letter) => before + letter.toUpperCase());
+  }
+  if (typeof out.body !== 'string') return out;
+  const used = new Set();
+  out.body = out.body.replace(/(?<!!)\[([^\]]+)\]\(([^)\s]+)\)/g, (_, words, url) => {
+    const path = site && url.startsWith(`${site}/`) ? url.slice(site.length) : url;
+    const slug = (path.match(/^\/blog\/([a-z0-9-]+)\/?$/) ?? [])[1];
+    if (!slug || !linkable.includes(slug) || used.has(slug) || used.size >= 4) return words;
+    used.add(slug);
+    return `[${words}](/blog/${slug}/)`;
+  });
+  return out;
+}
+
 // The verdict that heads each belief: "## Myth: …", "## True: …" or "## Partly true: …".
 const VERDICT = String.raw`(?:myth|true|partly true)\b`;
 export const MYTH_NEGATION = /\b(not|cannot|no longer)\b|n['’]t\b/i;
