@@ -1,6 +1,7 @@
-// Posts scheduled Reels (short vertical videos) to the Facebook Page and its Instagram account (free, Meta Graph API).
+// Posts scheduled Reels (short vertical videos) to the Facebook Page and its Instagram account (free, Meta Graph API),
+// and to TikTok through Buffer (free plan, api.buffer.com) when BUFFER_API_KEY is set.
 // The schedule and the videos live on the site, not in this public repo:
-//   SITE_URL/social/reels/reels.json  {"reels":[{"slug","video","postAt","facebook","instagram"}]}
+//   SITE_URL/social/reels/reels.json  {"reels":[{"slug","video","postAt","facebook","instagram","tiktok"}]}
 //   SITE_URL/social/reels/<video>     the MP4 (vertical 9:16, up to 90 s)
 // What already went out is kept in reels-posted.json here (slugs and Meta ids only), committed by the workflow.
 // A reel is posted once its postAt has passed, and skipped when it is more than MAX_LATE_HOURS late (after an
@@ -10,17 +11,19 @@ import { graph, resolvePage } from './social.mjs';
 
 export const STATE_FILE = new URL('./reels-posted.json', import.meta.url);
 export const MAX_LATE_HOURS = 72;
-const NETWORKS = ['facebook', 'instagram'];
+const META = ['facebook', 'instagram'];
+const BUFFER = 'https://api.buffer.com';
+const BUFFER_UPLOAD = 'https://uploads.buffer.com/uploads';
 const RUPLOAD = 'https://rupload.facebook.com/video-upload/v26.0';
 
 /** The reels to post now, each with the networks still missing. */
-export function due(schedule, posted, now = new Date()) {
+export function due(schedule, posted, now = new Date(), networks = META) {
   const out = [];
   for (const r of schedule?.reels ?? []) {
     const at = new Date(r.postAt);
     if (!r.slug || !r.video || Number.isNaN(at.getTime()) || at > now) continue;
     if (now.getTime() - at.getTime() > MAX_LATE_HOURS * 3600e3) continue;
-    const missing = NETWORKS.filter((n) => r[n] && !posted[r.slug]?.[n]);
+    const missing = networks.filter((n) => r[n] && !posted[r.slug]?.[n]);
     if (missing.length) out.push({ ...r, missing });
   }
   return out.sort((a, b) => new Date(a.postAt) - new Date(b.postAt));
@@ -49,6 +52,73 @@ export async function instagramReel({ igId, token, videoUrl, caption, fetchFn, w
   return (await graph(`/${igId}/media_publish`, { token, fetchFn, method: 'POST', params: { creation_id: id } })).id;
 }
 
+async function buffer(query, variables, { key, fetchFn }) {
+  const res = await fetchFn(BUFFER, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ query, variables }) });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || body.errors?.length || !body.data) throw new Error(`Buffer → ${body.errors?.[0]?.message ?? `HTTP ${res.status}`}`);
+  return body.data;
+}
+
+/** The TikTok account connected to Buffer: { organizationId, channelId }. */
+export async function tiktokChannel(opts) {
+  const { account } = await buffer('query { account { organizations { id } } }', {}, opts);
+  for (const { id: organizationId } of account.organizations) {
+    const { channels } = await buffer('query ($o: OrganizationId!) { channels(input: { organizationId: $o }) { id service isDisconnected isLocked } }', { o: organizationId }, opts);
+    const ch = channels.find((c) => c.service === 'tiktok');
+    if (!ch) continue;
+    if (ch.isDisconnected || ch.isLocked) throw new Error('the TikTok account must be connected again in Buffer');
+    return { organizationId, channelId: ch.id };
+  }
+  throw new Error('no TikTok account is connected in Buffer');
+}
+
+// TikTok video: the file goes to Buffer, Buffer publishes it at once. A post with the same caption that is already on
+// its way (a run that died before it was remembered) is reused, so a video never goes out twice.
+export async function tiktokReel({ key, videoUrl, filename, caption, ai = false, fetchFn, wait, tries = 18 }) {
+  const opts = { key, fetchFn };
+  const { organizationId, channelId } = await tiktokChannel(opts);
+  const recent = await buffer(`query ($o: OrganizationId!, $c: ChannelId!) {
+    posts(first: 50, input: { organizationId: $o, sort: [{ field: createdAt, direction: desc }], filter: { channelIds: [$c], status: [scheduled, sending, sent] } }) { edges { node { id text } } } }`,
+  { o: organizationId, c: channelId }, opts);
+  let id = recent.posts.edges.find((e) => e.node.text.trim() === caption.trim())?.node.id;
+  if (!id) {
+    const file = await fetchFn(videoUrl);
+    if (!file.ok) throw new Error(`the video answered HTTP ${file.status}`);
+    const bytes = Buffer.from(await file.arrayBuffer());
+    const b64 = (s) => Buffer.from(s).toString('base64');
+    const up = await fetchFn(BUFFER_UPLOAD, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${key}`, 'Tus-Resumable': '1.0.0', 'Content-Type': 'application/offset+octet-stream',
+        'Upload-Length': String(bytes.length), 'Upload-Metadata': `filename ${b64(filename)},organizationId ${b64(organizationId)}`,
+      },
+      body: bytes,
+    });
+    const asset = await up.json().catch(() => ({}));
+    if (!up.ok || !asset.id) throw new Error(`Buffer upload → ${asset.error ?? `HTTP ${up.status}`}`);
+    const { createPost } = await buffer(`mutation ($input: CreatePostInput!) {
+      createPost(input: $input) { ... on PostActionSuccess { post { id } } ... on MutationError { message } } }`, { input: {
+      channelId, text: caption, schedulingType: 'automatic', mode: 'shareNow',
+      assets: [{ video: { id: asset.id, metadata: { thumbnailOffset: 1500 } } }],
+      // Own-business videos carry TikTok's "Promotional content" label, as its rules ask; realistic AI footage is labelled too.
+      metadata: { tiktok: { isBrandOrganic: true, isAiGenerated: Boolean(ai) } },
+    } }, opts);
+    id = createPost.post?.id;
+    if (!id) throw new Error(`Buffer did not take the post: ${createPost.message ?? 'no reason given'}`);
+  }
+  // Publishing takes a moment. Only a definite error counts as failed: a slow one is on its way and must not be repeated.
+  for (let i = 0; i < tries; i++) {
+    let post;
+    try {
+      post = (await buffer('query ($id: PostId!) { post(input: { id: $id }) { status error { message } } }', { id }, opts)).post;
+    } catch { /* the post exists; ask again */ }
+    if (post?.status === 'sent') break;
+    if (post?.status === 'error') throw new Error(`TikTok refused the video: ${post.error?.message ?? 'no reason given'}`);
+    await wait(10_000);
+  }
+  return id;
+}
+
 export async function readState(file = STATE_FILE) {
   try { return JSON.parse(await readFile(file, 'utf8')); } catch { return {}; }
 }
@@ -57,16 +127,17 @@ export async function readState(file = STATE_FILE) {
  * One run: posts every due reel and returns { posted, failed } (lists of "slug facebook" / "slug instagram: error").
  * `state` is changed in place (the caller saves it).
  */
-export async function runReels({ siteUrl, token, state, fetchFn = fetch, now = new Date(), wait = (ms) => new Promise((r) => setTimeout(r, ms)), log = console.log }) {
+export async function runReels({ siteUrl, token, bufferKey = '', state, fetchFn = fetch, now = new Date(), wait = (ms) => new Promise((r) => setTimeout(r, ms)), log = console.log }) {
   const base = String(siteUrl).replace(/\/+$/, '');
   const res = await fetchFn(`${base}/social/reels/reels.json?t=${now.getTime()}`);
   if (res.status === 404) { log('No reel schedule on the site yet.'); return { posted: [], failed: [] }; }
   if (!res.ok) throw new Error(`The reel schedule answered HTTP ${res.status}`);
-  const todo = due(await res.json(), state, now);
+  const todo = due(await res.json(), state, now, bufferKey ? [...META, 'tiktok'] : META);
   if (!todo.length) { log('No reel is due.'); return { posted: [], failed: [] }; }
 
-  const { page, pageToken } = await resolvePage(token, fetchFn);
-  const igId = page.instagram_business_account?.id;
+  // Looked up only when needed, and inside each attempt: trouble at Meta must not stop TikTok, or the other way round.
+  let meta;
+  const metaPage = () => (meta ??= resolvePage(token, fetchFn));
   const posted = [];
   const failed = [];
   for (const r of todo) {
@@ -74,9 +145,15 @@ export async function runReels({ siteUrl, token, state, fetchFn = fetch, now = n
     for (const net of r.missing) {
       try {
         let id;
-        if (net === 'facebook') id = await facebookReel({ pageId: page.id, token: pageToken, videoUrl, description: r.facebook, fetchFn });
-        else if (igId) id = await instagramReel({ igId, token: pageToken, videoUrl, caption: r.instagram, fetchFn, wait });
-        else throw new Error('the Page has no linked Instagram account');
+        if (net === 'tiktok') {
+          id = await tiktokReel({ key: bufferKey, videoUrl, filename: r.video, caption: r.tiktok, ai: r.tiktokAi, fetchFn, wait });
+        } else {
+          const { page, pageToken } = await metaPage();
+          const igId = page.instagram_business_account?.id;
+          if (net === 'facebook') id = await facebookReel({ pageId: page.id, token: pageToken, videoUrl, description: r.facebook, fetchFn });
+          else if (igId) id = await instagramReel({ igId, token: pageToken, videoUrl, caption: r.instagram, fetchFn, wait });
+          else throw new Error('the Page has no linked Instagram account');
+        }
         state[r.slug] = { ...state[r.slug], [net]: String(id), [`${net}At`]: now.toISOString() };
         posted.push(`${r.slug} ${net}`);
         log(`Posted reel "${r.slug}" to ${net} (${id}).`);
@@ -89,12 +166,12 @@ export async function runReels({ siteUrl, token, state, fetchFn = fetch, now = n
   return { posted, failed };
 }
 
-// node reels.mjs: SITE_URL and META_PAGE_TOKEN from the environment; saves reels-posted.json; fails (and emails) on any error.
+// node reels.mjs: SITE_URL and META_PAGE_TOKEN (and BUFFER_API_KEY for TikTok) from the environment; saves reels-posted.json; fails (and emails) on any error.
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { SITE_URL, META_PAGE_TOKEN } = process.env;
+  const { SITE_URL, META_PAGE_TOKEN, BUFFER_API_KEY } = process.env;
   if (!SITE_URL || !META_PAGE_TOKEN) { console.error('SITE_URL and META_PAGE_TOKEN are needed.'); process.exit(1); }
   const state = await readState();
-  const { posted, failed } = await runReels({ siteUrl: SITE_URL, token: META_PAGE_TOKEN, state });
+  const { posted, failed } = await runReels({ siteUrl: SITE_URL, token: META_PAGE_TOKEN, bufferKey: BUFFER_API_KEY, state });
   if (posted.length) await writeFile(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`);
   if (failed.length) { console.error(`Not posted:\n- ${failed.join('\n- ')}`); process.exit(1); }
 }
