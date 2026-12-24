@@ -17,7 +17,7 @@ on:
         type: boolean
         default: false
       publish_now:
-        description: "Write and publish a post now, even if the last one is less than 3 days old"
+        description: "Write a post now (it waits for review), even if the last one is less than 3 days old"
         type: boolean
         default: false
       share_slug:

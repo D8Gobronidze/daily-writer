@@ -1,6 +1,7 @@
 # Daily writer
 
-Writes a researched wellness blog post every 3 days, publishes it through the site's blog API and shares it to Facebook and Instagram.
+Writes a researched wellness blog post every 3 days and saves it on the site as a draft. Once the owner publishes it in Admin,
+the next run shares it to Facebook and Instagram.
 It runs on GitHub Actions (`.github/workflows/blog-post.yml`), four tries a day, using free services only:
 Gemini's free tier for writing, Europe PMC for the studies each post cites, and Pixabay and Pexels for photos (a Pexels photo shows a "Photo: name / Pexels" credit).
 
