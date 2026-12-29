@@ -213,8 +213,9 @@ export async function runReels({ siteUrl, token, bufferKey = '', zernioKey = '',
       try {
         let id;
         let reminder = false;
+        let url;
         if (net === 'youtube' && youtube === 'zernio') {
-          ({ id } = await zernioVideo({ ...youtubeText(r), ref: `reel-${r.slug}`, videoUrl, key: zernioKey, fetchFn, wait }));
+          ({ id, url } = await zernioVideo({ ...youtubeText(r), ref: `reel-${r.slug}`, videoUrl, key: zernioKey, fetchFn, wait }));
         } else if (VIA_BUFFER[net]) {
           ({ id, reminder } = await bufferReel({ net, reel: r, key: bufferKey, videoUrl, fetchFn, wait }));
         } else {
@@ -226,7 +227,7 @@ export async function runReels({ siteUrl, token, bufferKey = '', zernioKey = '',
         }
         state[r.slug] = { ...state[r.slug], [net]: String(id), [`${net}At`]: now.toISOString(), ...(reminder ? { [`${net}Reminder`]: true } : {}) };
         posted.push(`${r.slug} ${net}`);
-        log(reminder ? `Reel "${r.slug}": reminder for ${net} handed to Buffer (${id}). Publish it from the Buffer app.` : `Posted reel "${r.slug}" to ${net} (${id}).`);
+        log(reminder ? `Reel "${r.slug}": reminder for ${net} handed to Buffer (${id}). Publish it from the Buffer app.` : `Posted reel "${r.slug}" to ${net} (${url ?? id}).`);
       } catch (err) {
         failed.push(`${r.slug} ${net}: ${err.message}`);
         log(`Reel "${r.slug}" on ${net} failed: ${err.message}`);
