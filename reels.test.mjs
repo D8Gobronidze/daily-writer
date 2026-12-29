@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkBuffer, due, runReels, youtubeTitle, MAX_LATE_HOURS } from './reels.mjs';
+import { checkBuffer, due, remindYoutube, runReels, youtubeTitle, MAX_LATE_HOURS } from './reels.mjs';
 
 const NOW = new Date('2026-12-04T00:30:00Z');
 const reel = (slug, postAt, extra = {}) => ({ slug, video: `${slug}.mp4`, postAt, facebook: `FB ${slug}`, instagram: `IG ${slug}`, ...extra });
@@ -189,6 +189,17 @@ test('YouTube: without a phone the error says what to do; other refusals never b
     assert.match((await run(b)).failed[0], why);
     assert.equal(b.calls.filter((c) => c.op === 'createPost').length, 1);
   }
+});
+
+test('a YouTube reminder can be sent again by hand, never as an automatic post', async () => {
+  const b = withBuffer(ytOnly(), { channels: ytChannel(true), recent: [{ id: 'OLD', text: 'YT mag', schedulingType: 'notification' }] });
+  const again = (slug, state) => remindYoutube({ slug, siteUrl: 'https://example.test', bufferKey: 'K', state, fetchFn: b.fetchFn, now: NOW, wait: async () => {} });
+  await assert.rejects(again('nope', {}), /no reel "nope"/);
+  await assert.rejects(again('mag', { mag: { youtube: 'OLD' } }), /no YouTube reminder yet/);
+  const state = { mag: { facebook: 'F1', youtube: 'OLD', youtubeReminder: true } };
+  assert.equal(await again('mag', state), 'P1');
+  assert.deepEqual(b.calls.filter((c) => c.op === 'createPost').map((c) => c.variables.input.schedulingType), ['notification']);
+  assert.deepEqual([state.mag.facebook, state.mag.youtube, state.mag.youtubeReminder], ['F1', 'P1', true]);
 });
 
 test('the check says whether a phone can get YouTube reminders', async () => {

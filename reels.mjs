@@ -90,15 +90,16 @@ const metadataFor = (net, r) => (net === 'tiktok'
 
 // TikTok or YouTube video: the file goes to Buffer, Buffer publishes it at once. A post with the same caption that is already on
 // its way (a run that died before it was remembered) is reused, so a video never goes out twice.
+// `remindAgain` skips that and only ever sends a phone reminder, never an automatic post.
 // Returns { id, reminder }: with `reminder`, Buffer only notified the phone and a person publishes the video there.
-export async function bufferReel({ net, reel, key, videoUrl, fetchFn, wait, tries = 18 }) {
+export async function bufferReel({ net, reel, key, videoUrl, fetchFn, wait, tries = 18, remindAgain = false }) {
   const opts = { key, fetchFn };
   const caption = net === 'youtube' ? reel.youtube.replace(/[<>]/g, '') : reel[net];
   const { organizationId, channelId, hasPhone } = await bufferChannel(net, opts);
   const recent = await buffer(`query ($o: OrganizationId!, $c: ChannelId!) {
     posts(first: 50, input: { organizationId: $o, sort: [{ field: createdAt, direction: desc }], filter: { channelIds: [$c], status: [scheduled, sending, sent] } }) { edges { node { id text schedulingType } } } }`,
   { o: organizationId, c: channelId }, opts);
-  const old = recent.posts.edges.find((e) => e.node.text.trim() === caption.trim())?.node;
+  const old = remindAgain ? undefined : recent.posts.edges.find((e) => e.node.text.trim() === caption.trim())?.node;
   let id = old?.id;
   let reminder = old?.schedulingType === 'notification';
   if (!id) {
@@ -122,8 +123,8 @@ export async function bufferReel({ net, reel, key, videoUrl, fetchFn, wait, trie
       assets: [{ video: { id: asset.id, ...(net === 'tiktok' ? { metadata: { thumbnailOffset: 1500 } } : {}) } }],
       metadata: metadataFor(net, reel),
     } }, opts)).createPost;
-    let made = await create('automatic');
-    if (!made.post?.id && wantsReminder(net, made.message)) {
+    let made = remindAgain ? {} : await create('automatic');
+    if (remindAgain || (!made.post?.id && wantsReminder(net, made.message))) {
       if (!hasPhone) throw new Error(NO_PHONE);
       reminder = true;
       made = await create('notification');
@@ -155,6 +156,19 @@ export async function checkBuffer({ key, fetchFn = fetch }) {
     } catch (err) { out.push([name, err.message]); }
   }
   return out;
+}
+
+/** Sends the YouTube phone reminder of one reel again (dismissed by mistake). Only when asked by hand; `state` is changed in place. */
+export async function remindYoutube({ slug, siteUrl, bufferKey, state, fetchFn = fetch, now = new Date(), wait = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+  const base = String(siteUrl).replace(/\/+$/, '');
+  const res = await fetchFn(`${base}/social/reels/reels.json?t=${now.getTime()}`);
+  if (!res.ok) throw new Error(`The reel schedule answered HTTP ${res.status}`);
+  const reel = (await res.json()).reels?.find((r) => r.slug === slug && r.youtube && r.video);
+  if (!reel) throw new Error(`no reel "${slug}" with a YouTube caption in the schedule`);
+  if (!state[slug]?.youtubeReminder) throw new Error(`"${slug}" has had no YouTube reminder yet`);
+  const { id } = await bufferReel({ net: 'youtube', reel, key: bufferKey, videoUrl: `${base}/social/reels/${encodeURIComponent(reel.video)}`, fetchFn, wait, remindAgain: true });
+  state[slug] = { ...state[slug], youtube: String(id), youtubeAt: now.toISOString() };
+  return id;
 }
 
 export async function readState(file = STATE_FILE) {
@@ -217,6 +231,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   if (!SITE_URL || !META_PAGE_TOKEN) { console.error('SITE_URL and META_PAGE_TOKEN are needed.'); process.exit(1); }
   const state = await readState();
+  if (process.env.REMIND) {
+    if (!BUFFER_API_KEY) { console.error('BUFFER_API_KEY is not set.'); process.exit(1); }
+    const id = await remindYoutube({ slug: process.env.REMIND, siteUrl: SITE_URL, bufferKey: BUFFER_API_KEY, state });
+    await writeFile(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`);
+    console.log(`YouTube reminder for "${process.env.REMIND}" sent again (${id}).`);
+    process.exit(0);
+  }
   const { posted, failed } = await runReels({ siteUrl: SITE_URL, token: META_PAGE_TOKEN, bufferKey: BUFFER_API_KEY, state });
   if (posted.length) await writeFile(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`);
   if (failed.length) { console.error(`Not posted:\n- ${failed.join('\n- ')}`); process.exit(1); }

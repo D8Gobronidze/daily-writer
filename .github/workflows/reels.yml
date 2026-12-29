@@ -12,6 +12,10 @@ on:
         description: Only check that TikTok and YouTube are connected (posts nothing)
         type: boolean
         default: false
+      remind:
+        description: Send the YouTube phone reminder of this reel again (its slug)
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -34,6 +38,7 @@ jobs:
           SITE_URL: ${{ secrets.SITE_URL }}
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          REMIND: ${{ inputs.remind }}
         run: node reels.mjs ${{ inputs.check && '--check' || '' }}
       - name: Remember what went out
         if: always()
