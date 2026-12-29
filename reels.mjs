@@ -146,9 +146,10 @@ export async function bufferReel({ net, reel, key, videoUrl, fetchFn, wait, trie
 }
 
 /** Read-only: is each account connected in Buffer and ready? Returns [[name, 'ok' or the problem]]; no account names (public logs). */
-export async function checkBuffer({ key, fetchFn = fetch }) {
+export async function checkBuffer({ key, youtube = true, fetchFn = fetch }) {
   const out = [];
   for (const [service, name] of Object.entries(VIA_BUFFER)) {
+    if (service === 'youtube' && !youtube) { out.push([name, 'switched off']); continue; }
     try {
       const { hasPhone } = await bufferChannel(service, { key, fetchFn });
       out.push([name, 'ok']);
@@ -177,14 +178,14 @@ export async function readState(file = STATE_FILE) {
 
 /**
  * One run: posts every due reel and returns { posted, failed } (lists of "slug facebook" / "slug instagram: error").
- * `state` is changed in place (the caller saves it).
+ * `state` is changed in place (the caller saves it). `youtube: false` leaves YouTube out (videos uploaded there by hand).
  */
-export async function runReels({ siteUrl, token, bufferKey = '', state, fetchFn = fetch, now = new Date(), wait = (ms) => new Promise((r) => setTimeout(r, ms)), log = console.log }) {
+export async function runReels({ siteUrl, token, bufferKey = '', youtube = true, state, fetchFn = fetch, now = new Date(), wait = (ms) => new Promise((r) => setTimeout(r, ms)), log = console.log }) {
   const base = String(siteUrl).replace(/\/+$/, '');
   const res = await fetchFn(`${base}/social/reels/reels.json?t=${now.getTime()}`);
   if (res.status === 404) { log('No reel schedule on the site yet.'); return { posted: [], failed: [] }; }
   if (!res.ok) throw new Error(`The reel schedule answered HTTP ${res.status}`);
-  const todo = due(await res.json(), state, now, bufferKey ? [...META, ...Object.keys(VIA_BUFFER)] : META);
+  const todo = due(await res.json(), state, now, bufferKey ? [...META, ...Object.keys(VIA_BUFFER).filter((n) => n !== 'youtube' || youtube)] : META);
   if (!todo.length) { log('No reel is due.'); return { posted: [], failed: [] }; }
 
   // Looked up only when needed, and inside each attempt: trouble at Meta must not stop the others, or the other way round.
@@ -223,11 +224,12 @@ export async function runReels({ siteUrl, token, bufferKey = '', state, fetchFn 
 // node reels.mjs --check: only looks whether TikTok and YouTube are connected in Buffer; posts nothing.
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { SITE_URL, META_PAGE_TOKEN, BUFFER_API_KEY } = process.env;
+  const youtube = process.env.YOUTUBE !== 'off';
   if (process.argv.includes('--check')) {
     if (!BUFFER_API_KEY) { console.error('BUFFER_API_KEY is not set.'); process.exit(1); }
-    const found = await checkBuffer({ key: BUFFER_API_KEY });
+    const found = await checkBuffer({ key: BUFFER_API_KEY, youtube });
     for (const [name, result] of found) console.log(`${name}: ${result}`);
-    process.exit(found.every(([, result]) => result === 'ok') ? 0 : 1);
+    process.exit(found.every(([, result]) => result === 'ok' || result === 'switched off') ? 0 : 1);
   }
   if (!SITE_URL || !META_PAGE_TOKEN) { console.error('SITE_URL and META_PAGE_TOKEN are needed.'); process.exit(1); }
   const state = await readState();
@@ -238,7 +240,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`YouTube reminder for "${process.env.REMIND}" sent again (${id}).`);
     process.exit(0);
   }
-  const { posted, failed } = await runReels({ siteUrl: SITE_URL, token: META_PAGE_TOKEN, bufferKey: BUFFER_API_KEY, state });
+  const { posted, failed } = await runReels({ siteUrl: SITE_URL, token: META_PAGE_TOKEN, bufferKey: BUFFER_API_KEY, youtube, state });
   if (posted.length) await writeFile(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`);
   if (failed.length) { console.error(`Not posted:\n- ${failed.join('\n- ')}`); process.exit(1); }
 }

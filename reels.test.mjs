@@ -191,6 +191,15 @@ test('YouTube: without a phone the error says what to do; other refusals never b
   }
 });
 
+test('with YouTube switched off, the others still post and Buffer is never asked about YouTube', async () => {
+  const b = withBuffer(fakeMeta({ schedule: { reels: [reel('mag', AT, { tiktok: 'TT mag', youtube: 'YT mag' })] } }), { channels: [{ id: 'TT', service: 'tiktok' }, ...ytChannel(true)] });
+  const state = {};
+  assert.deepEqual(await run(b, state, { youtube: false }), { posted: ['mag facebook', 'mag instagram', 'mag tiktok'], failed: [] });
+  assert.equal(state.mag.youtube, undefined);
+  assert.deepEqual(b.calls.filter((c) => c.op === 'createPost').map((c) => c.variables.input.channelId), ['TT']);
+  assert.deepEqual(await checkBuffer({ key: 'K', youtube: false, fetchFn: b.fetchFn }), [['TikTok', 'ok'], ['YouTube', 'switched off']]);
+});
+
 test('a YouTube reminder can be sent again by hand, never as an automatic post', async () => {
   const b = withBuffer(ytOnly(), { channels: ytChannel(true), recent: [{ id: 'OLD', text: 'YT mag', schedulingType: 'notification' }] });
   const again = (slug, state) => remindYoutube({ slug, siteUrl: 'https://example.test', bufferKey: 'K', state, fetchFn: b.fetchFn, now: NOW, wait: async () => {} });

@@ -39,6 +39,8 @@ jobs:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           REMIND: ${{ inputs.remind }}
+          # YouTube is uploaded by hand for now. Before removing this line, mark the videos uploaded by hand in reels-posted.json.
+          YOUTUBE: "off"
         run: node reels.mjs ${{ inputs.check && '--check' || '' }}
       - name: Remember what went out
         if: always()
