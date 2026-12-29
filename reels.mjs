@@ -8,6 +8,7 @@
 // outage it never floods the Page). A network that failed is tried again on the next run; the other is not repeated.
 import { readFile, writeFile } from 'node:fs/promises';
 import { graph, resolvePage } from './social.mjs';
+import { zernioChannel, zernioVideo } from './zernio.mjs';
 
 export const STATE_FILE = new URL('./reels-posted.json', import.meta.url);
 export const MAX_LATE_HOURS = 72;
@@ -172,20 +173,33 @@ export async function remindYoutube({ slug, siteUrl, bufferKey, state, fetchFn =
   return id;
 }
 
+const youtubeText = (r) => ({ title: youtubeTitle(r), description: r.youtube.replace(/[<>]/g, ''), synthetic: Boolean(r.tiktokAi) });
+
+/** Uploads one reel of the schedule to YouTube as PRIVATE, to try Zernio. Nothing goes public and nothing is remembered. */
+export async function testYoutube({ slug, siteUrl, zernioKey, fetchFn = fetch, wait = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+  const base = String(siteUrl).replace(/\/+$/, '');
+  const res = await fetchFn(`${base}/social/reels/reels.json`);
+  if (!res.ok) throw new Error(`The reel schedule answered HTTP ${res.status}`);
+  const reel = (await res.json()).reels?.find((r) => r.slug === slug && r.youtube && r.video);
+  if (!reel) throw new Error(`no reel "${slug}" with a YouTube caption in the schedule`);
+  return zernioVideo({ ...youtubeText(reel), ref: `test-${slug}`, visibility: 'private', videoUrl: `${base}/social/reels/${encodeURIComponent(reel.video)}`, key: zernioKey, fetchFn, wait });
+}
+
 export async function readState(file = STATE_FILE) {
   try { return JSON.parse(await readFile(file, 'utf8')); } catch { return {}; }
 }
 
 /**
  * One run: posts every due reel and returns { posted, failed } (lists of "slug facebook" / "slug instagram: error").
- * `state` is changed in place (the caller saves it). `youtube: false` leaves YouTube out (videos uploaded there by hand).
+ * `state` is changed in place (the caller saves it). `youtube`: true goes through Buffer, 'zernio' through Zernio, false leaves it out (videos uploaded there by hand).
  */
-export async function runReels({ siteUrl, token, bufferKey = '', youtube = true, state, fetchFn = fetch, now = new Date(), wait = (ms) => new Promise((r) => setTimeout(r, ms)), log = console.log }) {
+export async function runReels({ siteUrl, token, bufferKey = '', zernioKey = '', youtube = true, state, fetchFn = fetch, now = new Date(), wait = (ms) => new Promise((r) => setTimeout(r, ms)), log = console.log }) {
   const base = String(siteUrl).replace(/\/+$/, '');
   const res = await fetchFn(`${base}/social/reels/reels.json?t=${now.getTime()}`);
   if (res.status === 404) { log('No reel schedule on the site yet.'); return { posted: [], failed: [] }; }
   if (!res.ok) throw new Error(`The reel schedule answered HTTP ${res.status}`);
-  const todo = due(await res.json(), state, now, bufferKey ? [...META, ...Object.keys(VIA_BUFFER).filter((n) => n !== 'youtube' || youtube)] : META);
+  const networks = [...META, ...(bufferKey ? ['tiktok'] : []), ...((youtube === 'zernio' ? zernioKey : youtube && bufferKey) ? ['youtube'] : [])];
+  const todo = due(await res.json(), state, now, networks);
   if (!todo.length) { log('No reel is due.'); return { posted: [], failed: [] }; }
 
   // Looked up only when needed, and inside each attempt: trouble at Meta must not stop the others, or the other way round.
@@ -199,7 +213,9 @@ export async function runReels({ siteUrl, token, bufferKey = '', youtube = true,
       try {
         let id;
         let reminder = false;
-        if (VIA_BUFFER[net]) {
+        if (net === 'youtube' && youtube === 'zernio') {
+          ({ id } = await zernioVideo({ ...youtubeText(r), ref: `reel-${r.slug}`, videoUrl, key: zernioKey, fetchFn, wait }));
+        } else if (VIA_BUFFER[net]) {
           ({ id, reminder } = await bufferReel({ net, reel: r, key: bufferKey, videoUrl, fetchFn, wait }));
         } else {
           const { page, pageToken } = await metaPage();
@@ -223,15 +239,22 @@ export async function runReels({ siteUrl, token, bufferKey = '', youtube = true,
 // node reels.mjs: SITE_URL and META_PAGE_TOKEN (and BUFFER_API_KEY for TikTok and YouTube) from the environment; saves reels-posted.json; fails (and emails) on any error.
 // node reels.mjs --check: only looks whether TikTok and YouTube are connected in Buffer; posts nothing.
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { SITE_URL, META_PAGE_TOKEN, BUFFER_API_KEY } = process.env;
-  const youtube = process.env.YOUTUBE !== 'off';
+  const { SITE_URL, META_PAGE_TOKEN, BUFFER_API_KEY, ZERNIO_API_KEY } = process.env;
+  const youtube = { off: false, zernio: 'zernio' }[process.env.YOUTUBE] ?? true;
   if (process.argv.includes('--check')) {
     if (!BUFFER_API_KEY) { console.error('BUFFER_API_KEY is not set.'); process.exit(1); }
-    const found = await checkBuffer({ key: BUFFER_API_KEY, youtube });
+    const found = await checkBuffer({ key: BUFFER_API_KEY, youtube: youtube === true });
+    if (ZERNIO_API_KEY) found.push(['YouTube in Zernio', await zernioChannel({ key: ZERNIO_API_KEY, fetchFn: fetch }).then(() => 'ok', (err) => err.message)]);
     for (const [name, result] of found) console.log(`${name}: ${result}`);
     process.exit(found.every(([, result]) => result === 'ok' || result === 'switched off') ? 0 : 1);
   }
   if (!SITE_URL || !META_PAGE_TOKEN) { console.error('SITE_URL and META_PAGE_TOKEN are needed.'); process.exit(1); }
+  if (process.env.TEST_YOUTUBE) {
+    if (!ZERNIO_API_KEY) { console.error('ZERNIO_API_KEY is not set.'); process.exit(1); }
+    const out = await testYoutube({ slug: process.env.TEST_YOUTUBE, siteUrl: SITE_URL, zernioKey: ZERNIO_API_KEY });
+    console.log(out.done ? `Private test video is on YouTube: ${out.url}` : `Still on its way after 3 minutes (${out.id}).`);
+    process.exit(out.done ? 0 : 1);
+  }
   const state = await readState();
   if (process.env.REMIND) {
     if (!BUFFER_API_KEY) { console.error('BUFFER_API_KEY is not set.'); process.exit(1); }
@@ -240,7 +263,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`YouTube reminder for "${process.env.REMIND}" sent again (${id}).`);
     process.exit(0);
   }
-  const { posted, failed } = await runReels({ siteUrl: SITE_URL, token: META_PAGE_TOKEN, bufferKey: BUFFER_API_KEY, youtube, state });
+  const { posted, failed } = await runReels({ siteUrl: SITE_URL, token: META_PAGE_TOKEN, bufferKey: BUFFER_API_KEY, zernioKey: ZERNIO_API_KEY, youtube, state });
   if (posted.length) await writeFile(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`);
   if (failed.length) { console.error(`Not posted:\n- ${failed.join('\n- ')}`); process.exit(1); }
 }
