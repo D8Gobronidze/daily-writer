@@ -90,7 +90,7 @@ test('no schedule on the site, or nothing due: no Meta calls', async () => {
 });
 
 // A fake Buffer in front of the fake Meta. `statuses` are the publishing checks in order.
-function withBuffer(meta, { channels = [{ id: 'TT', service: 'tiktok' }], recent = [], statuses = ['sending', 'sent'], refuse = '' } = {}) {
+function withBuffer(meta, { channels = [{ id: 'TT', service: 'tiktok' }], recent = [], statuses = ['sending', 'sent'], refuse = '', refuseAutomatic = '' } = {}) {
   const calls = [];
   const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
   const fetchFn = async (url, init = {}) => {
@@ -101,6 +101,7 @@ function withBuffer(meta, { channels = [{ id: 'TT', service: 'tiktok' }], recent
     const { query, variables } = JSON.parse(init.body);
     const op = ['createPost', 'organizations {', 'channels(', 'posts(', 'post('].find((k) => query.includes(k));
     calls.push({ op, variables, headers: init.headers });
+    if (op === 'createPost' && refuseAutomatic && variables.input.schedulingType === 'automatic') return json({ data: { createPost: { message: refuseAutomatic } } });
     if (op === 'createPost') return json({ data: { createPost: refuse ? { message: refuse } : { post: { id: 'P1' } } } });
     if (op === 'organizations {') return json({ data: { account: { organizations: [{ id: 'O1' }] } } });
     if (op === 'channels(') return json({ data: { channels } });
@@ -164,6 +165,36 @@ test('YouTube: a public Short, titled with the first line of the caption, and re
   assert.deepEqual(input.metadata, { youtube: { type: 'short', title: 'Sleep well?', categoryId: '27', privacy: 'public', madeForKids: false, isAiGenerated: true } });
   assert.equal(youtubeTitle({ youtube: 'First\nx', youtubeTitle: 'Own title' }), 'Own title');
   assert.equal(youtubeTitle({ youtube: 'x'.repeat(150) }).length, 100);
+});
+
+const NO_AUTO = 'Automatic publishing to YouTube is not available on the Free plan right now. Use notification scheduling (Notify Me) instead, or upgrade your plan.';
+const ytOnly = () => fakeMeta({ schedule: { reels: [reel('mag', AT, { facebook: '', instagram: '', youtube: 'YT mag' })] } });
+const ytChannel = (hasActiveMemberDevice) => [{ id: 'YT', service: 'youtube', hasActiveMemberDevice }];
+
+test('YouTube: when Buffer refuses automatic posts, a reminder goes to the phone, with one upload, and only once', async () => {
+  const b = withBuffer(ytOnly(), { channels: ytChannel(true), refuseAutomatic: NO_AUTO });
+  const state = {};
+  const lines = [];
+  assert.deepEqual(await run(b, state, { log: (l) => lines.push(l) }), { posted: ['mag youtube'], failed: [] });
+  assert.deepEqual(b.calls.filter((c) => c.op === 'createPost').map((c) => c.variables.input.schedulingType), ['automatic', 'notification']);
+  assert.equal(b.calls.filter((c) => c.op === 'upload').length, 1);
+  assert.deepEqual([state.mag.youtube, state.mag.youtubeReminder], ['P1', true]);
+  assert.match(lines.join(), /reminder for youtube/);
+  assert.deepEqual(await run(b, state), { posted: [], failed: [] });
+});
+
+test('YouTube: without a phone the error says what to do; other refusals never become reminders', async () => {
+  for (const [opts, why] of [[{ channels: ytChannel(false), refuseAutomatic: NO_AUTO }, /install the Buffer app/], [{ channels: ytChannel(true), refuseAutomatic: 'limit' }, /did not take the post: limit/]]) {
+    const b = withBuffer(ytOnly(), opts);
+    assert.match((await run(b)).failed[0], why);
+    assert.equal(b.calls.filter((c) => c.op === 'createPost').length, 1);
+  }
+});
+
+test('the check says whether a phone can get YouTube reminders', async () => {
+  const look = async (phone) => (await checkBuffer({ key: 'K', fetchFn: withBuffer({}, { channels: ytChannel(phone) }).fetchFn })).at(-1);
+  assert.deepEqual(await look(true), ['YouTube reminders', 'ok']);
+  assert.match((await look(false))[1], /install the Buffer app/);
 });
 
 test('a missing YouTube account does not stop TikTok', async () => {

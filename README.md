@@ -34,6 +34,6 @@ The schedule and the MP4 files are stored and deployed with the site, not in thi
 - A network that fails is tried again every hour for up to 3 days, and every failure emails.
 - A reel more than 3 days late is skipped, so after an outage the Page is never flooded.
 - Leave `facebook` or `instagram` empty to post to only one network.
-- YouTube Shorts: add a `youtube` caption (it becomes the description). The title is its first line, or `youtubeTitle`. Same Buffer account and key as TikTok. Tick **check** under Run workflow to test both connections without posting.
+- YouTube Shorts: add a `youtube` caption (it becomes the description). The title is its first line, or `youtubeTitle`. Same Buffer account and key as TikTok. If Buffer refuses automatic YouTube posts (free plan), it sends a reminder to the Buffer phone app instead, and you publish the video from there; the app must be installed, signed in and allowed to notify. Tick **check** under Run workflow to test the connections and the phone without posting.
 - TikTok: add a `tiktok` caption (and `"tiktokAi": true` for realistic AI footage). It goes out through a free Buffer account with the TikTok profile connected. Put its API key in the `BUFFER_API_KEY` secret (scopes: account, posts and assets, read and write). Without the secret, TikTok is skipped.
 - Run it by hand with Actions → **Reels (scheduled videos)** → **Run workflow**.

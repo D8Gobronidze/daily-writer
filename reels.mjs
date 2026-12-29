@@ -60,23 +60,27 @@ async function buffer(query, variables, { key, fetchFn }) {
   return body.data;
 }
 
-/** The TikTok or YouTube account connected to Buffer: { organizationId, channelId }. */
+/** The TikTok or YouTube account connected to Buffer: { organizationId, channelId, hasPhone } (hasPhone: the Buffer app can get reminders). */
 export async function bufferChannel(service, opts) {
   const { account } = await buffer('query { account { organizations { id } } }', {}, opts);
   const seen = [];
   for (const { id: organizationId } of account.organizations) {
-    const { channels } = await buffer('query ($o: OrganizationId!) { channels(input: { organizationId: $o }) { id service isDisconnected isLocked } }', { o: organizationId }, opts);
+    const { channels } = await buffer('query ($o: OrganizationId!) { channels(input: { organizationId: $o }) { id service isDisconnected isLocked hasActiveMemberDevice } }', { o: organizationId }, opts);
     const ch = channels.find((c) => c.service === service);
     seen.push(...channels.map((c) => c.service));
     if (!ch) continue;
     if (ch.isDisconnected || ch.isLocked) throw new Error(`the ${VIA_BUFFER[service]} account must be connected again in Buffer`);
-    return { organizationId, channelId: ch.id };
+    return { organizationId, channelId: ch.id, hasPhone: Boolean(ch.hasActiveMemberDevice) };
   }
   throw new Error(`no ${VIA_BUFFER[service]} account is connected in Buffer (it has: ${seen.join(', ') || 'nothing'})`);
 }
 
 /** A YouTube title: the caption's first line unless one is given; at most 100 characters, no < or >. */
 export const youtubeTitle = (r) => (r.youtubeTitle || r.youtube.trim().split('\n')[0]).replace(/[<>]/g, '').trim().slice(0, 100);
+
+// Buffer can refuse automatic YouTube posts on the free plan (since 2026-12-29) and asks for a reminder instead.
+const wantsReminder = (net, message = '') => net === 'youtube' && /automatic publishing/i.test(message) && /notification scheduling/i.test(message);
+const NO_PHONE = 'Buffer only allows YouTube reminders on this plan, and no phone is ready for them: install the Buffer app, sign in and allow notifications';
 
 // What each network needs besides the caption. TikTok: own-business videos carry its "Promotional content" label, as its
 // rules ask. YouTube: a Short in the Education category. Realistic AI footage is labelled on both.
@@ -86,14 +90,17 @@ const metadataFor = (net, r) => (net === 'tiktok'
 
 // TikTok or YouTube video: the file goes to Buffer, Buffer publishes it at once. A post with the same caption that is already on
 // its way (a run that died before it was remembered) is reused, so a video never goes out twice.
+// Returns { id, reminder }: with `reminder`, Buffer only notified the phone and a person publishes the video there.
 export async function bufferReel({ net, reel, key, videoUrl, fetchFn, wait, tries = 18 }) {
   const opts = { key, fetchFn };
   const caption = net === 'youtube' ? reel.youtube.replace(/[<>]/g, '') : reel[net];
-  const { organizationId, channelId } = await bufferChannel(net, opts);
+  const { organizationId, channelId, hasPhone } = await bufferChannel(net, opts);
   const recent = await buffer(`query ($o: OrganizationId!, $c: ChannelId!) {
-    posts(first: 50, input: { organizationId: $o, sort: [{ field: createdAt, direction: desc }], filter: { channelIds: [$c], status: [scheduled, sending, sent] } }) { edges { node { id text } } } }`,
+    posts(first: 50, input: { organizationId: $o, sort: [{ field: createdAt, direction: desc }], filter: { channelIds: [$c], status: [scheduled, sending, sent] } }) { edges { node { id text schedulingType } } } }`,
   { o: organizationId, c: channelId }, opts);
-  let id = recent.posts.edges.find((e) => e.node.text.trim() === caption.trim())?.node.id;
+  const old = recent.posts.edges.find((e) => e.node.text.trim() === caption.trim())?.node;
+  let id = old?.id;
+  let reminder = old?.schedulingType === 'notification';
   if (!id) {
     const file = await fetchFn(videoUrl);
     if (!file.ok) throw new Error(`the video answered HTTP ${file.status}`);
@@ -109,14 +116,20 @@ export async function bufferReel({ net, reel, key, videoUrl, fetchFn, wait, trie
     });
     const asset = await up.json().catch(() => ({}));
     if (!up.ok || !asset.id) throw new Error(`Buffer upload → ${asset.error ?? `HTTP ${up.status}`}`);
-    const { createPost } = await buffer(`mutation ($input: CreatePostInput!) {
+    const create = async (schedulingType) => (await buffer(`mutation ($input: CreatePostInput!) {
       createPost(input: $input) { ... on PostActionSuccess { post { id } } ... on MutationError { message } } }`, { input: {
-      channelId, text: caption, schedulingType: 'automatic', mode: 'shareNow',
+      channelId, text: caption, schedulingType, mode: 'shareNow',
       assets: [{ video: { id: asset.id, ...(net === 'tiktok' ? { metadata: { thumbnailOffset: 1500 } } : {}) } }],
       metadata: metadataFor(net, reel),
-    } }, opts);
-    id = createPost.post?.id;
-    if (!id) throw new Error(`Buffer did not take the post: ${createPost.message ?? 'no reason given'}`);
+    } }, opts)).createPost;
+    let made = await create('automatic');
+    if (!made.post?.id && wantsReminder(net, made.message)) {
+      if (!hasPhone) throw new Error(NO_PHONE);
+      reminder = true;
+      made = await create('notification');
+    }
+    id = made.post?.id;
+    if (!id) throw new Error(`Buffer did not take the post: ${made.message ?? 'no reason given'}`);
   }
   // Publishing takes a moment. Only a definite error counts as failed: a slow one is on its way and must not be repeated.
   for (let i = 0; i < tries; i++) {
@@ -128,14 +141,18 @@ export async function bufferReel({ net, reel, key, videoUrl, fetchFn, wait, trie
     if (post?.status === 'error') throw new Error(`${VIA_BUFFER[net]} refused the video: ${post.error?.message ?? 'no reason given'}`);
     await wait(10_000);
   }
-  return id;
+  return { id, reminder };
 }
 
 /** Read-only: is each account connected in Buffer and ready? Returns [[name, 'ok' or the problem]]; no account names (public logs). */
 export async function checkBuffer({ key, fetchFn = fetch }) {
   const out = [];
   for (const [service, name] of Object.entries(VIA_BUFFER)) {
-    try { await bufferChannel(service, { key, fetchFn }); out.push([name, 'ok']); } catch (err) { out.push([name, err.message]); }
+    try {
+      const { hasPhone } = await bufferChannel(service, { key, fetchFn });
+      out.push([name, 'ok']);
+      if (service === 'youtube') out.push(['YouTube reminders', hasPhone ? 'ok' : 'no phone is ready: install the Buffer app, sign in and allow notifications']);
+    } catch (err) { out.push([name, err.message]); }
   }
   return out;
 }
@@ -166,8 +183,9 @@ export async function runReels({ siteUrl, token, bufferKey = '', state, fetchFn 
     for (const net of r.missing) {
       try {
         let id;
+        let reminder = false;
         if (VIA_BUFFER[net]) {
-          id = await bufferReel({ net, reel: r, key: bufferKey, videoUrl, fetchFn, wait });
+          ({ id, reminder } = await bufferReel({ net, reel: r, key: bufferKey, videoUrl, fetchFn, wait }));
         } else {
           const { page, pageToken } = await metaPage();
           const igId = page.instagram_business_account?.id;
@@ -175,9 +193,9 @@ export async function runReels({ siteUrl, token, bufferKey = '', state, fetchFn 
           else if (igId) id = await instagramReel({ igId, token: pageToken, videoUrl, caption: r.instagram, fetchFn, wait });
           else throw new Error('the Page has no linked Instagram account');
         }
-        state[r.slug] = { ...state[r.slug], [net]: String(id), [`${net}At`]: now.toISOString() };
+        state[r.slug] = { ...state[r.slug], [net]: String(id), [`${net}At`]: now.toISOString(), ...(reminder ? { [`${net}Reminder`]: true } : {}) };
         posted.push(`${r.slug} ${net}`);
-        log(`Posted reel "${r.slug}" to ${net} (${id}).`);
+        log(reminder ? `Reel "${r.slug}": reminder for ${net} handed to Buffer (${id}). Publish it from the Buffer app.` : `Posted reel "${r.slug}" to ${net} (${id}).`);
       } catch (err) {
         failed.push(`${r.slug} ${net}: ${err.message}`);
         log(`Reel "${r.slug}" on ${net} failed: ${err.message}`);
