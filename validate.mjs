@@ -12,7 +12,7 @@ export const EDU_BANNED = [
   'drug', 'drugs', 'medication', 'medications', 'medicine', 'medicines', 'dose', 'doses', 'dosage', 'mg', 'mcg', 'iu', 'prescription',
 ];
 
-// Every third automated post is "Myth vs. truth": 3–5 common health or nutrition beliefs, each checked
+// One post a month is "Myth vs. truth": 3–5 common health or nutrition beliefs, each checked
 // against the studies. Plain language; no medicines, drugs or doses (food vitamins and supplements may come up).
 // Room to explain in short sentences: 600–1400 words (the writer aims for 900–1200).
 export const MYTH = { min: 600, max: 1400, minMyths: 3, maxSentence: 16 };
@@ -94,7 +94,8 @@ const OPENERS = /(^|[.!?]\s+|\n)(?:Furthermore|Moreover|Additionally|Notably|Cru
 // Fixes in code what a writer model keeps getting wrong: long dashes, stock openers, and links.
 // `linkable`: slugs of posts on the blog. A link to one is kept once, as /blog/slug/; any other link keeps only its words
 // (sources are listed under the post, so the body never needs an outside link).
-export function polish(post, { site = '', linkable = [] } = {}) {
+// `pages`: other pages of the site a post may link to (product guides), one per post.
+export function polish(post, { site = '', linkable = [], pages = [] } = {}) {
   const out = noLongDashes(post);
   // In a title a dash separates two parts, so it becomes a colon.
   if (typeof post.title === 'string' && !post.title.includes(':')) out.title = noLongDashes(post.title.replace(/\s+[\u2012-\u2015]\s+/, ': '));
@@ -103,8 +104,13 @@ export function polish(post, { site = '', linkable = [] } = {}) {
   }
   if (typeof out.body !== 'string') return out;
   const used = new Set();
+  let guide = false;
   out.body = out.body.replace(/(?<!!)\[([^\]]+)\]\(([^)\s]+)\)/g, (_, words, url) => {
     const path = site && url.startsWith(`${site}/`) ? url.slice(site.length) : url;
+    if (!guide && pages.includes(path.replace(/\/?$/, '/'))) {
+      guide = true;
+      return `[${words}](${path.replace(/\/?$/, '/')})`;
+    }
     const slug = (path.match(/^\/blog\/([a-z0-9-]+)\/?$/) ?? [])[1];
     if (!slug || !linkable.includes(slug) || used.has(slug) || used.size >= 4) return words;
     used.add(slug);
@@ -125,9 +131,6 @@ export function beliefProblem(belief) {
   if (MYTH_NEGATION.test(belief)) return `"${belief}" is a denial; say it the way people believe it`;
   return null;
 }
-
-// Post number n (1-based) is a myth post when n is a multiple of 3; `runs` are the posts so far.
-export const styleFor = (runs) => ((runs.length + 1) % 3 === 0 ? 'myth' : 'standard');
 
 // Average words per sentence in Markdown text (headings are skipped; each list item counts as one).
 export function avgSentenceWords(markdown) {
@@ -155,7 +158,7 @@ export const CANNABIS_NOTES = [
 
 export function cannabisProblems(text, style) {
   if (!CANNABIS.test(text)) return [];
-  if (style !== 'standard') return ['CBD and cannabis belong only in standard posts; pick another theme'];
+  if (!['standard', 'question'].includes(style)) return ['CBD and cannabis belong only in standard posts; pick another theme'];
   const errors = [];
   const banned = [...new Set((text.match(CANNABIS_BANNED) ?? []).map((w) => w.toLowerCase()))];
   if (banned.length) errors.push(`write only about hemp-derived CBD, never THC products or getting high; remove: ${banned.join(', ')}`);
@@ -248,14 +251,6 @@ export function validatePost(post, existingSlugs, allowedUrls = null, style = 's
   return errors;
 }
 
-// A post is due about 3 days after the newest run (or when there is none). The 6-hour slack lets
-// the daily job, which publishes a few minutes after it starts, still run on the third day.
-export function isDue(runs, now) {
-  if (runs.length === 0) return true;
-  const newest = Math.max(...runs.map((r) => Date.parse(r.createdAt)));
-  return now.getTime() - newest >= 3 * DAY_MS - 6 * 60 * 60 * 1000;
-}
-
 // The site keeps a new post as a draft until the owner publishes it. An answer without a status means it is live.
 export const isDraft = (result) => result.status !== undefined && result.status !== 'published';
 
@@ -264,6 +259,14 @@ export function slugsFromLlms(llms) {
   const start = llms.indexOf('## Blog');
   if (start < 0) return [];
   return [...llms.slice(start).matchAll(/\/blog\/([a-z0-9-]+)\/\)/g)].map((m) => m[1]);
+}
+
+// The site's "Best picks" pages, one per goal, from /llms.txt: [{ path: '/best/sleep-stress/', about: 'Sleep & Calm' }].
+// The narrower ones (vegan, caffeine-free…) and product names are left out: the writer stays neutral about brands.
+export function pagesFromLlms(llms, site = '') {
+  return [...String(llms).matchAll(/^- \[([^\]]+)\]\((https?:\/\/[^/]+)(\/best\/[a-z0-9-]+\/)\)/gm)]
+    .filter((m) => !site || m[2] === site)
+    .map((m) => ({ path: m[3], about: m[1].replace(/^Best \w+ for /, '') }));
 }
 
 // Seasonal posts: the first post in the 3 weeks before a US season starts (meteorological: Mar 1, Jun 1,

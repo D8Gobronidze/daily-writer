@@ -1,12 +1,20 @@
 # Daily writer
 
-Writes a researched wellness blog post every 3 days and saves it on the site as a draft. Once the owner publishes it in Admin,
-the next run shares it to Facebook and Instagram.
+Writes two researched wellness blog posts a week. They go live, and are shared to Facebook and Instagram, on
+**Tuesday and Thursday at 10 AM US Eastern** (`schedule.mjs`):
+
+- **Tuesday:** a question shoppers ask before they choose ("Which magnesium is best for sleep?").
+- **Thursday:** the first one of the month is "Myth or truth". The 2nd and 4th are research posts. The 3rd (and a 5th)
+  refresh an older post: same address, title and date, not shared again. With no post old enough, a research post goes out instead.
+
+Each post is written the day before and waits on the site, where the owner can edit it, hide it or publish it early in Admin.
+A post that misses its time still goes out the same day. An outside timer starts the workflow at 10 AM; GitHub's own schedule is the backup.
+
 It runs on GitHub Actions (`.github/workflows/blog-post.yml`), four tries a day, using free services only:
 Gemini's free tier for writing, Europe PMC for the studies each post cites, and Pixabay and Pexels for photos (a Pexels photo shows a "Photo: name / Pexels" credit).
 
 Once a week (from Monday, US Eastern) it also writes a Health IQ test and saves it on the site as a draft. Nothing goes out
-until the owner publishes it in Admin; published tests are shared to Facebook and Instagram on Wednesday at 9 AM Eastern
+until the owner publishes it in Admin; published tests are shared to Facebook and Instagram on the next run, one a day
 (`quiz.mjs`). Every question is built on one fact from `facts.json`, the fact bank: Gemini must give the fact's id,
 the run rejects ids that are missing or debated, and the source name and link come from the bank. To add or correct a
 fact, edit `facts.json` (`status`: settled, official-only or debated; `checked`: V = confirmed, R = open the link once).
