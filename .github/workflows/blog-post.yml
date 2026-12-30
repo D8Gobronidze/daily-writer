@@ -1,10 +1,12 @@
 name: Blog post (AI)
 
-# Checks four times a day (6:17 AM, 9:17 AM, 12:17 PM, 3:17 PM US Eastern in winter, an hour later in summer) and writes a new researched post when the last automated one is 3+ days old
-# (see run.mjs). Free: Gemini free tier + Europe PMC studies. Once the post is out, later tries
-# that day only check and stop (~15s). Standard posts first scan the newest studies (last 3 months) and
-# build on the best one. When Gemini or Europe PMC is busy, a try stops quietly and a later one writes
-# the post; a run only fails (and emails) for a real problem or once the post is 5+ days late.
+# The posting plan (schedule.mjs): new posts go live Tuesday and Thursday at 10 AM US Eastern.
+# Checks four times a day (6:17 AM, 9:17 AM, 12:17 PM, 3:17 PM US Eastern in winter, an hour later in summer; GitHub often starts
+# them hours late). On Monday and Wednesday it writes the next day's post, which waits on the site. An outside timer starts
+# it again at 10 AM on Tuesday and Thursday (the `timer` input) to put the post live and share it; the later tries are the backup.
+# Free: Gemini free tier + Europe PMC studies. Research posts first scan the newest studies (last 3 months) and build on the
+# best one. When Gemini or Europe PMC is busy, a try stops quietly and a later one writes the post; a run only fails
+# (and emails) for a real problem or when a post has missed its time.
 on:
   workflow_dispatch:
     inputs:
@@ -17,7 +19,7 @@ on:
         type: boolean
         default: false
       publish_now:
-        description: "Write a post now (it waits for review), even if the last one is less than 3 days old"
+        description: "Write a post and put it live now, outside the plan (within a day before a planned time, it takes that post's place)"
         type: boolean
         default: false
       share_slug:
@@ -30,9 +32,9 @@ on:
         options: ["both", "instagram", "facebook"]
         default: "both"
       post_style:
-        description: "Style of this post (auto = every third post is Myth vs. truth)"
+        description: "Style of this post (auto = what the plan says for the day; refresh = update an older post)"
         type: choice
-        options: ["auto", "myth", "standard"]
+        options: ["auto", "question", "standard", "myth", "refresh"]
         default: "auto"
       comment_on:
         description: "With 'Share an existing post': only add the first comment to these posts, e.g. facebook:123_456 instagram:789"
@@ -50,6 +52,10 @@ on:
         description: "With 'Rewrite a post': what to fix (optional)"
         type: string
         default: ""
+      timer:
+        description: "Started by the 10 AM timer: a busy Gemini stops it quietly, like a scheduled try"
+        type: boolean
+        default: false
   schedule:
     - cron: "17 11 * * *"
     - cron: "17 14 * * *"
@@ -96,8 +102,8 @@ jobs:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           CHECK_FACEBOOK: ${{ inputs.check_facebook }}
           # Every scheduled try but the last one of the day may leave the post to the next try.
-          LATER_TRY: ${{ github.event_name == 'schedule' && github.event.schedule != '17 20 * * *' }}
-          SCHEDULED: ${{ github.event_name == 'schedule' }}
+          LATER_TRY: ${{ inputs.timer || (github.event_name == 'schedule' && github.event.schedule != '17 20 * * *') }}
+          SCHEDULED: ${{ inputs.timer || github.event_name == 'schedule' }}
         run: node run.mjs
 
       - name: Keep the schedule on

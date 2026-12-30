@@ -36,3 +36,4 @@ Being found in search:
 
 - Pick the one question a shopper would type. Use its main words in the title (near the start), in the first two sentences and in one heading, the way people say them. Never repeat words just for search engines.
 - Link to 2 to 4 posts already on the blog where they truly help, inside a sentence, as [words that describe the post](/blog/its-slug/). Use only addresses from the list you are given, each one once.
+- If one of the product guides you are given fits the question, link to it once, near the end, in a plain sentence such as "You can [compare options for sleep](/best/its-address/)". Say nothing about which product is best, and skip it when none fits.

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avgSentenceWords, beliefProblem, isDraft, isDue, noLongDashes, polish, plainWords, longestSentences, slugsFromLlms, styleFor, validatePost } from './validate.mjs';
+import { avgSentenceWords, beliefProblem, isDraft, noLongDashes, polish, plainWords, longestSentences, pagesFromLlms, slugsFromLlms, validatePost } from './validate.mjs';
 
 const words = (n) => Array.from({ length: n }, (_, i) => `word${i % 7 ? '' : 's'}`).join(' ');
 const post = (over = {}) => ({
@@ -44,19 +44,6 @@ test('slug must be new and well formed', () => {
   assert.match(validatePost(post({ kind: 'opinion' }), []).join(), /kind/);
 });
 
-test('a post is due about 3 days after the last one', () => {
-  const now = new Date('2026-10-28T09:17:00Z');
-  assert.equal(isDue([], now), true);
-  assert.equal(isDue([{ createdAt: '2026-10-26T09:20:00Z' }], now), false);
-  // The daily job starts at 09:17 and the last post was published a few minutes later, 3 days ago.
-  assert.equal(isDue([{ createdAt: '2026-10-25T09:24:00Z' }], now), true);
-});
-
-test('a run recorded a minute ago means a second run the same day writes nothing', () => {
-  const now = new Date('2026-10-28T12:00:00Z');
-  assert.equal(isDue([{ createdAt: '2026-10-28T11:59:00Z' }, { createdAt: '2026-10-01T09:00:00Z' }], now), false);
-});
-
 test('title, summary and sources have length limits', () => {
   assert.match(validatePost(post({ title: 'a'.repeat(201) }), []).join(), /title/);
   assert.match(validatePost(post({ summary: 'a'.repeat(401) }), []).join(), /summary/);
@@ -88,12 +75,6 @@ test('with research URLs given, sources must come from them, once each', () => {
   assert.match(validatePost(post(), [], allowed.slice(0, 2)).join(), /not found there: https:\/\/pubmed/);
   const twice = post({ sources: [...post().sources, post().sources[0]] });
   assert.match(validatePost(twice, [], allowed).join(), /only once/);
-});
-
-test('every third post is a myth vs. truth post', () => {
-  assert.deepEqual([0, 1, 2, 3, 4, 5, 8].map((n) => styleFor(Array(n).fill({}))), [
-    'standard', 'standard', 'myth', 'standard', 'standard', 'myth', 'myth',
-  ]);
 });
 
 const mythBody = (myths = 3, extra = '') =>
@@ -287,4 +268,28 @@ test('polish fixes the title, openers and links', () => {
   assert.equal(p.body, 'Zinc helps. It is cheap.\n\nSee [our egg guide](/blog/eggs/), eggs again, gone and a shop.');
   assert.deepEqual(p.sources, post().sources);
   assert.deepEqual(validatePost(polish(post()), []), []);
+});
+
+test('product guides come from llms.txt, one per goal, without the narrower ones or product names', () => {
+  const llms = [
+    '- [Best supplements for Sleep & Calm](https://x.test/best/sleep-stress/): Product A, Product B.',
+    '- [Best supplements for Sleep & Calm (No tree nuts)](https://x.test/best/sleep-stress/no-tree-nuts/): Product A.',
+    '- [Best skincare for Fine lines & wrinkles](https://x.test/best/fine-lines/): Product C.',
+    '- [Elsewhere](https://other.test/best/sleep/): x.',
+  ].join('\n');
+  assert.deepEqual(pagesFromLlms(llms, 'https://x.test'), [
+    { path: '/best/sleep-stress/', about: 'Sleep & Calm' },
+    { path: '/best/fine-lines/', about: 'Fine lines & wrinkles' },
+  ]);
+});
+
+test('polish keeps one link to a product guide the site has, and only the words of any other', () => {
+  const site = 'https://x.test';
+  const body = 'See [sleep options](https://x.test/best/sleep-stress), [again](/best/sleep-stress/) and [made up](/best/nope/).';
+  assert.equal(polish(post({ body }), { site, pages: ['/best/sleep-stress/'] }).body, 'See [sleep options](/best/sleep-stress/), again and made up.');
+});
+
+test('a shopper question is checked like a standard post', () => {
+  assert.deepEqual(validatePost(post({ title: 'Which magnesium is best for sleep?' }), [], null, 'question'), []);
+  assert.match(validatePost(post({ body: words(700) }), [], null, 'question').join(), /800/);
 });

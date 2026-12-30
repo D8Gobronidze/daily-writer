@@ -1,6 +1,6 @@
-// Writes one researched blog post and sends it to the site's automation endpoint, which keeps it as a draft
-// until the owner publishes it (a site that answers without a status publishes right away).
-// Runs daily on GitHub Actions; it only writes when the newest automated post is 3+ days old.
+// Writes the next post of the posting plan (schedule.mjs: Tuesday and Thursday, 10 AM US Eastern) and sends it to the
+// site's automation endpoint, which keeps it until its time. Runs several times a day on GitHub Actions: each run puts
+// a waiting post live once its time has come, shares what is new, and writes when a post is due and not written yet.
 // Free: Gemini (free tier) picks a topic and writes; Europe PMC (free) supplies the studies.
 // Env: SITE_URL, BLOG_AUTOMATION_TOKEN, GEMINI_API_KEY.
 import { readFile } from 'node:fs/promises';
@@ -9,14 +9,14 @@ import { findNews, findPapers, mythNotes, newsList, notesFrom, researchBeliefs }
 import { findPhoto } from './photos.mjs';
 import { PHOTO_WAIT_HOURS, checkToken, commentOn, deletePosts, headingsOf, photoPending, sharePost, wentOut } from './social.mjs';
 import { pingIndexNow } from './indexnow.mjs';
+import { planFor } from './schedule.mjs';
 import { QUIZ_SCHEMA, QUIZ_SYSTEM, builtInTopics, isQuizDue, quizPayload, quizProblems, quizPrompt, quizShare } from './quiz.mjs';
-import { EDU, MYTH, beliefProblem, isDraft, isDue, noLongDashes, polish, plainWords, seasonFor, seasonNote, slugsFromLlms, styleFor, validatePost, MIN_WORDS, MAX_WORDS } from './validate.mjs';
+import { EDU, MYTH, beliefProblem, isDraft, noLongDashes, polish, plainWords, seasonFor, seasonNote, pagesFromLlms, slugsFromLlms, validatePost, MIN_WORDS, MAX_WORDS } from './validate.mjs';
 
 const MIN_PAPERS = 4;
 const DAY_MS = 24 * 60 * 60 * 1000;
-// A post this many days late is a real problem: a busy Gemini no longer hides it, the run fails and emails.
-const OVERDUE_DAYS = 5;
-let overdue = true; // until the site says when the last post went out
+// A post that missed its time is a real problem: a busy Gemini no longer hides it, the day's last try fails and emails.
+let overdue = true; // until the plan says so
 // A secret pasted with a stray space or line break must still work (Pixabay answered 400 to one).
 for (const k of ['SITE_URL', 'BLOG_AUTOMATION_TOKEN', 'GEMINI_API_KEY', 'PIXABAY_API_KEY', 'PEXELS_API_KEY', 'META_PAGE_TOKEN', 'META_PAGE_NAME']) {
   if (process.env[k] !== undefined) process.env[k] = process.env[k].trim();
@@ -130,9 +130,14 @@ const PHOTO_SCHEMA = {
   },
 };
 
-// What each kind of post asks for. Every third post is "Myth vs. truth" on everyday health and nutrition
-// (validate.mjs checks it). The educational style is kept for manual use.
+// What each kind of post asks for; schedule.mjs says which day gets which. The myth style is checked by validate.mjs.
+// The educational style is kept for manual use.
 const STYLE = {
+  question: {
+    topic: 'ONE question shoppers type before they choose a supplement, vitamin or mineral: which form or type to pick ("Which magnesium is best for sleep?"), when or how to take it, what to take it with or apart from, how two options compare, how long it takes to work, or whether it is worth it for someone like them. A practical choice, not "what do trials show"',
+    main: 'the ingredient as it appears in study titles, e.g. "magnesium"',
+    body: `${MIN_WORDS + 100} to ${MAX_WORDS - 300} words. Open with the plain answer in two or three sentences. Then "##" headings that are the follow-up questions a shopper would ask, each answered in its first sentence. Where forms, timing or options are compared, use a short list. Include one section on who should skip it or ask a doctor or pharmacist first, and one on what to look for on the label. When the studies don't settle the question, say so plainly and say what a sensible choice looks like.`,
+  },
   standard: {
     topic: 'a supplement, vitamin, mineral, herb or nutrition question that would genuinely help shoppers',
     main: 'the ingredient as it appears in study titles, e.g. "vitamin D"',
@@ -195,7 +200,7 @@ ${notes}
 </notes>
 
 Write the post as JSON:
-- title: ${style === 'myth' ? 'starts with "Myth or truth:" and names the theme, under 70 characters (e.g. "Myth or truth: 4 beliefs about breakfast").' : `specific and useful, no clickbait, the main search words near the start, under 60 characters so search results show all of it (e.g. "Omega-3 and your heart: what trials show").`}
+- title: ${style === 'question' ? 'the question itself, the way a shopper would type it, under 60 characters (e.g. "Which magnesium is best for sleep?").' : style === 'myth' ? 'starts with "Myth or truth:" and names the theme, under 70 characters (e.g. "Myth or truth: 4 beliefs about breakfast").' : `specific and useful, no clickbait, the main search words near the start, under 60 characters so search results show all of it (e.g. "Omega-3 and your heart: what trials show").`}
 - slug: lowercase words joined by hyphens, from the title.
 - kind: ${style === 'standard' ? '"news" if it is about research from the last 6 months, otherwise "guide".' : '"guide".'}
 - summary: one or two short, simple sentences, under 155 characters so search results show all of it, for the blog list, search results and social posts. Everyday words only, no lab or study terms (say "vitamin D blood levels", not "serum 25-hydroxyvitamin D"; "how well the body absorbs it", not "bioavailability"). Say what the reader will learn.
@@ -290,6 +295,17 @@ async function share(slug, manual = false) {
   } catch (err) {
     console.log(`Sharing ${slug} failed: ${err instanceof Error ? err.message : err}`);
     return false;
+  }
+}
+
+// Puts the waiting post live once its time has come; shareWaiting() then shares it. Never fails the run: the next one tries again.
+async function releaseDue() {
+  try {
+    const { posts } = JSON.parse(await siteFetch('/api/automation/release', { method: 'POST', body: '{}' }));
+    for (const p of posts) console.log(`Live now: ${p.url}`);
+    if (posts.length) console.log(`IndexNow: ${await pingIndexNow([...posts.map((p) => p.url), `${site}/blog/`], { site })}`);
+  } catch (err) {
+    console.log(`::warning::Waiting posts could not go live: ${err instanceof Error ? err.message : err}`);
   }
 }
 
@@ -393,6 +409,7 @@ async function main() {
     await share(shareSlug, true);
     return;
   }
+  await releaseDue();
   await shareWaiting();
   await shareQuizzes();
   await weeklyQuiz();
@@ -405,38 +422,43 @@ async function main() {
   if (rewriteSlug) {
     const old = runs.find((r) => r.slug === rewriteSlug);
     if (!old) throw new Error(`"${rewriteSlug}" is not a post this automation wrote; nothing was changed.`);
-    const style = ['myth', 'standard'].includes(process.env.POST_STYLE ?? '') ? process.env.POST_STYLE : /\bmyths?\b/i.test(old.title) ? 'myth' : 'standard';
-    console.log(`Rewriting ${rewriteSlug} (${style}).`);
-    const { context, llms } = await siteContext(runs.filter((r) => r.slug !== rewriteSlug));
-    const note = (process.env.REWRITE_NOTE ?? '').trim();
-    await researchAndWrite({
-      system, context, style, theme: old.title,
-      linkable: slugsFromLlms(llms).filter((x) => x !== rewriteSlug),
-      existing: [...runs.map((r) => r.slug), ...slugsFromLlms(llms)].filter((x) => x !== rewriteSlug),
-      firstFeedback: note ? [`the owner asked for a rewrite: ${note}`] : null,
-      note,
-      fixSlug: rewriteSlug,
-      publish: async (ready) => {
-        const result = JSON.parse(await siteFetch(`/api/automation/posts/${encodeURIComponent(rewriteSlug)}`, { method: 'PUT', body: JSON.stringify(ready) }));
-        console.log(`Rewritten: ${result.url}`);
-        if (!isDraft(result)) console.log(`IndexNow: ${await pingIndexNow([result.url], { site })}`);
-      },
-    });
+    const picked = chosenStyle();
+    const style = picked && picked !== 'refresh' ? picked : /\bmyths?\b/i.test(old.title) ? 'myth' : 'standard';
+    await rewritePost({ system, runs, slug: rewriteSlug, title: old.title, style, note: (process.env.REWRITE_NOTE ?? '').trim() });
     return;
   }
 
-  overdue = !runs.length || Date.now() - Math.max(...runs.map((r) => Date.parse(r.createdAt))) >= OVERDUE_DAYS * DAY_MS;
-  // FORCE_POST (the workflow's "Publish now" switch) writes a post even before the 3 days are up.
+  // POST_STYLE (workflow input) picks the style for this one run; otherwise the plan does.
+  // FORCE_POST (the workflow's "Publish now" switch) writes a post and puts it live right away; written in the
+  // two days around a planned time, it takes that post's place.
   const force = process.env.FORCE_POST === '1' || process.env.FORCE_POST === 'true';
-  if (!force && !isDue(runs, new Date())) {
-    console.log(`Not due: the last automated post was ${runs[0].createdAt}.`);
+  const due = planFor(runs, new Date());
+  overdue = due?.late ?? false;
+  if (!force && !due) {
+    console.log(`Nothing to write now (the last automated post was written ${runs[0]?.createdAt ?? 'never'}).`);
     return;
+  }
+  const publishAt = force || due.late ? null : due.at.toISOString();
+  let style = chosenStyle() ?? due?.style ?? 'question';
+
+  // A refresh brings an older post up to date with today's research. With none old enough yet, a new post is written.
+  if (style === 'refresh') {
+    const { post } = JSON.parse(await siteFetch('/api/automation/refresh'));
+    if (post) {
+      const live = JSON.parse(await siteFetch(`/api/posts/${encodeURIComponent(post.slug)}`));
+      const headings = headingsOf(live.bodyHtml);
+      await rewritePost({
+        system, runs, slug: post.slug, title: post.title, style: 'standard', refresh: true,
+        note: `Bring this post up to date with the notes and keep answering the question in its title.${headings.length ? ` Its sections were: ${headings.join(' | ')}. Keep the ones the notes support, in clearer words.` : ''}`,
+      });
+      return;
+    }
+    console.log('No post is old enough to refresh yet; writing a new one.');
+    style = 'standard';
   }
 
   const { context: siteNotes, llms } = await siteContext(runs);
 
-  // POST_STYLE (workflow input) picks the style for this one run; otherwise every third post is a myth post.
-  const style = ['myth', 'standard'].includes(process.env.POST_STYLE ?? '') ? process.env.POST_STYLE : styleFor(runs);
   // The first post in the 3 weeks before a season starts is about that season (either style).
   const season = seasonFor(runs, new Date());
   const context = season ? `${siteNotes}\n\n${seasonNote(season)}` : siteNotes;
@@ -445,14 +467,15 @@ async function main() {
   await researchAndWrite({
     system, context, style,
     linkable: slugsFromLlms(llms),
+    pages: pagesFromLlms(llms, site).map((p) => p.path),
     existing: [...runs.map((r) => r.slug), ...slugsFromLlms(llms)],
     publish: async (ready, photoQueries) => {
-      const result = JSON.parse(await siteFetch('/api/automation/posts', { method: 'POST', body: JSON.stringify(ready) }));
-      // The site decides: a draft waits for the owner, so it is not announced or shared yet. Once the owner
-      // publishes it, shareWaiting() sends it out on the next run.
+      const result = JSON.parse(await siteFetch('/api/automation/posts', { method: 'POST', body: JSON.stringify(publishAt ? { ...ready, publishAt } : ready) }));
+      // A post waiting for its time (or, if the site says so, for the owner) is not announced or shared yet:
+      // releaseDue() and shareWaiting() do that on the run after it goes live.
       const draft = isDraft(result);
-      console.log(draft ? `"${ready.title}" is waiting for review: ${result.admin}` : `Published: ${result.url}`);
-      if (draft && process.env.GITHUB_ACTIONS) console.log('::notice::A new post is waiting for review in Admin → Blog.');
+      console.log(result.status === 'scheduled' ? `"${ready.title}" goes live at ${result.publishAt}.` : draft ? `"${ready.title}" is waiting for review: ${result.admin}` : `Published: ${result.url}`);
+      if (draft && result.status !== 'scheduled' && process.env.GITHUB_ACTIONS) console.log('::notice::A new post is waiting for review in Admin → Blog.');
       // Tell Bing (and so ChatGPT search / Copilot) about the new post and the updated blog list right away.
       if (!draft) console.log(`IndexNow: ${await pingIndexNow([result.url, `${site}/blog/`], { site })}`);
       // The photo comes second: a post without one still goes out (and gets one on a later run).
@@ -466,6 +489,30 @@ async function main() {
         }
       }
       if (!draft) await share(ready.slug);
+    },
+  });
+}
+
+const chosenStyle = () => (['question', 'standard', 'myth', 'refresh'].includes(process.env.POST_STYLE ?? '') ? process.env.POST_STYLE : null);
+
+// Writes one of this automation's posts again under the same address, keeping its date, photo and share record.
+// `refresh`: the posting plan's own update. The title stays too, since searchers already know the post by it.
+async function rewritePost({ system, runs, slug, title, style, note = '', refresh = false }) {
+  console.log(`${refresh ? 'Refreshing' : 'Rewriting'} ${slug} (${style}).`);
+  const { context, llms } = await siteContext(runs.filter((r) => r.slug !== slug));
+  await researchAndWrite({
+    system, context, style, theme: title,
+    linkable: slugsFromLlms(llms).filter((x) => x !== slug),
+    pages: pagesFromLlms(llms, site).map((p) => p.path),
+    existing: [...runs.map((r) => r.slug), ...slugsFromLlms(llms)].filter((x) => x !== slug),
+    firstFeedback: note ? [`the owner asked for a rewrite: ${note}`] : null,
+    note,
+    fixSlug: slug,
+    publish: async (ready) => {
+      const body = refresh ? { ...ready, title, refresh: true } : ready;
+      const result = JSON.parse(await siteFetch(`/api/automation/posts/${encodeURIComponent(slug)}`, { method: 'PUT', body: JSON.stringify(body) }));
+      console.log(`${refresh ? 'Refreshed' : 'Rewritten'}: ${result.url}`);
+      if (!isDraft(result)) console.log(`IndexNow: ${await pingIndexNow([result.url], { site })}`);
     },
   });
 }
@@ -485,6 +532,8 @@ Tags you may use:\n${tagList}
 
 Already on the blog:\n${onSite}
 
+Product guides on the site (address: what it helps with):\n${pagesFromLlms(llms, site).map((p) => `- ${p.path}: ${p.about}`).join('\n') || '(none)'}
+
 Topics written by this automation before (including ones the owner removed; never repeat these):\n${pastTitles}
 
 Today is ${new Date().toISOString().slice(0, 10)}.`;
@@ -493,7 +542,7 @@ Today is ${new Date().toISOString().slice(0, 10)}.`;
 
 // Finds research, writes the post and hands it to `publish` once it passes every rule (3 tries each).
 // `theme`/`fixSlug`: a rewrite keeps the old post's theme and address.
-async function researchAndWrite({ system, context, style, existing, publish, linkable = [], theme = null, fixSlug = null, firstFeedback = null, note = '' }) {
+async function researchAndWrite({ system, context, style, existing, publish, linkable = [], pages = [], theme = null, fixSlug = null, firstFeedback = null, note = '' }) {
   // Find a topic with enough research behind it (up to 3 ideas).
   let topic = null;
   let papers = [];
@@ -571,7 +620,7 @@ async function researchAndWrite({ system, context, style, existing, publish, lin
       post = { _error: 'the response was not valid JSON' };
     }
     // Long dashes, stock openers and links to pages that don't exist are fixed here, never left to the writer.
-    if (!post._error) post = polish(post, { site, linkable });
+    if (!post._error) post = polish(post, { site, linkable, pages });
     // Myth posts: swap simple study words for everyday ones here instead of rejecting the post for them.
     if (!post._error && style === 'myth') {
       const swapped = plainWords(post);
@@ -599,8 +648,8 @@ async function researchAndWrite({ system, context, style, existing, publish, lin
 main().catch((err) => {
   const message = err instanceof Error ? err.message : String(err);
   // Busy free services (Gemini or Europe PMC) on a scheduled try: stop quietly and let a later try write the post
-  // (nothing was published, so it is still due). The last try of the day emails only once the post is
-  // OVERDUE_DAYS late, so a busy Gemini never sends mail but a stuck blog still does.
+  // (nothing was published, so it is still due). The last try of the day emails only once the post
+  // has missed its time, so a busy Gemini never sends mail but a stuck blog still does.
   if (err?.busy && process.env.SCHEDULED === 'true' && (process.env.LATER_TRY === 'true' || !overdue)) {
     console.log(`::warning::Gemini or Europe PMC is busy (${message}). Nothing was published; a later try will write the post.`);
     return;
