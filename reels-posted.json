@@ -82,5 +82,15 @@
   "protein-day-tiktok": {
     "tiktok": "6b35a9466fcef7f14c450b63",
     "tiktokAt": "2026-12-31T01:00:50.828Z"
+  },
+  "nye-hangover": {
+    "facebook": "2394917538015513",
+    "facebookAt": "2027-01-01T01:00:47.287Z",
+    "instagram": "17896993845688330",
+    "instagramAt": "2027-01-01T01:00:47.287Z",
+    "tiktok": "6b36fafc392b2fb2d37068a4",
+    "tiktokAt": "2027-01-01T01:00:47.287Z",
+    "youtube": "6b36fb3bde4ac6c7ede960b7",
+    "youtubeAt": "2027-01-01T01:00:47.287Z"
   }
 }
